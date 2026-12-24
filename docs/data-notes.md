@@ -9,15 +9,15 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
 ## Decisions
 
 - **2026** gets automated checks only (gaps, duplicates, resolution) until the final test. No charts of values, no accuracy numbers. 2026 forecast files were not used in any calculation below.
-- **Weather run:** 18 UTC on the evening before was chosen on 24 December, before the archive gap below was found. Using 12 UTC instead is under consideration.
+- **Weather run:** always the 12 UTC run from the day before the forecast is made. This replaces an earlier choice of 18 UTC, whose archive starts five months later. The cost is about 0.06 °C in tomorrow's temperature.
 
 ## Summary
 
 | Item in SPEC.md | Answer | Status |
 |---|---|---|
 | Market closing time in Greece | 13:00 Athens, so the 11:00 Athens deadline is right | Confirmed |
-| Re-use terms, official load forecast | On ENTSO-E's free re-use list (CC BY 4.0) | Read in the 2019 list; the current list still needs reading |
-| Re-use terms, actual load, and wind and solar forecast | Not on the 2019 list; secondary sources say actual load is not on the current one | **Open: could affect the design** |
+| Re-use terms, official load forecast | On ENTSO-E's free re-use list (CC BY 4.0) | Confirmed |
+| Re-use terms, actual load, and wind and solar forecast | Not on the list, so not cleared for publishing | **Confirmed; permission needed from ADMIE** |
 | ADMIE as backup for demand | Not usable: different definition, and published a day late | Confirmed |
 | ADMIE as source for the official forecast | Promising: keeps each version and its publication time | Compare with ENTSO-E in Part B |
 | Weather archive | 12 UTC runs complete from 14 March 2024; 18 UTC only from 6 August 2024 | Confirmed |
@@ -33,12 +33,14 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
 
 ## Re-use terms
 
-- **ENTSO-E, 2019 list, read directly:** includes the day-ahead load forecast (6.1.b). It does **not** include actual load (6.1.a) or the wind and solar forecast (14.1.d). [List, 28 October 2019](https://eepublicdownloads.entsoe.eu/clean-documents/mc-documents/transparency-platform/List_of_Data_available_for_reuse.pdf)
-- **ENTSO-E, current list (18 October 2023): not read directly.** Its [legal page](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions) blocks automated access. Search extracts say listed items are CC BY 4.0. A [guide](https://voltstack.energy/insights/entsoe-api-guide) and an [open-data project](https://github.com/open-energy-transition/Awesome-Electricity-Demand/pull/53) say actual load is not listed and needs the owner's agreement.
+- **ENTSO-E's current list, 18 October 2023, read directly** (downloaded from the [legal page](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions)). Items on it are CC BY 4.0: credit the source and say if the data was changed.
+  - **On the list:** day-ahead forecast of total load (6.1.b, item 1).
+  - **Not on the list:** actual total load (6.1.a) and the wind and solar forecast (14.1.d).
+- **What that means:** data off the list is not automatically forbidden, but it is not cleared. The [2018 terms](https://eepublicdownloads.entsoe.eu/clean-documents/mc-documents/transparency-platform/ENTSOE_Transparency_Terms_Conditions.pdf) say to seek the owner's agreement where re-use could harm their rights. The current terms have not been read. For Greek data the owner to ask is ADMIE, the grid operator.
 - **ADMIE:** no re-use licence found on its site. Treat as not permitted until ADMIE says otherwise.
 - **Open-Meteo:** CC BY 4.0, free for non-commercial use.
 
-Until this is settled, no ENTSO-E or ADMIE values go into git, including test recordings.
+Until ADMIE agrees, no actual load, wind and solar forecast, or ADMIE file values go into git or onto the site, including test recordings. The ENTSO-E day-ahead load forecast may be published with credit.
 
 ## Weather archive
 

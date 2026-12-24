@@ -23,3 +23,6 @@ site/dist/
 
 # OS
 .DS_Store
+
+# Third-party documents kept locally
+/*.pdf
