@@ -61,7 +61,7 @@ def _get(session, params: dict, sleep: Callable[[float], None]):
         if response.status_code != 429:
             break
         if attempt < ATTEMPTS - 1:
-            sleep(2.0**attempt)
+            sleep(5.0 * 2**attempt)  # the free limit resets every minute
     payload = response.json()
     if response.status_code == 200:
         return payload

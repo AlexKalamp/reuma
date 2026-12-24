@@ -90,3 +90,11 @@ def test_rate_limit_is_retried(recorded):
 def test_naive_run_time_is_rejected():
     with pytest.raises(ValueError, match="UTC"):
         fetch_run(datetime(2025, 7, 1, 18), session=FakeSession())  # noqa: DTZ001
+
+
+def test_waits_outlast_the_one_minute_limit_then_fail_loudly():
+    waits = []
+    session = FakeSession(*[FakeResponse(429, {"error": True, "reason": "limit"})] * 5)
+    with pytest.raises(SourceError, match="429"):
+        fetch_run(RUN, session=session, sleep=waits.append)
+    assert sum(waits) > 60
