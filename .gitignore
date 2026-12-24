@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Downloaded data: never commit until re-use terms are confirmed
+data/raw/
+data/cache/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Site
+node_modules/
+site/dist/
+
+# OS
+.DS_Store
