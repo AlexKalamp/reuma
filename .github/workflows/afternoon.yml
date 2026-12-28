@@ -1,0 +1,25 @@
+name: Afternoon snapshot
+on:
+  workflow_dispatch:
+    inputs:
+      rehearsal:
+        description: Write to data/rehearsal, which is never scored
+        type: boolean
+        default: true
+# Switched on only after the rehearsal is approved:
+#  schedule:
+#    - cron: "23 14,16 * * *"
+#      timezone: Europe/Athens
+concurrency:
+  group: daily-data # the jobs commit to the same branch, so one at a time
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  afternoon:
+    uses: ./.github/workflows/run-job.yml
+    with:
+      commands: snapshot
+      rehearsal: ${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal }}
+    secrets:
+      ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}

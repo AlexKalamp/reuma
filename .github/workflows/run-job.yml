@@ -1,0 +1,56 @@
+# Shared steps of the daily jobs: run the commands, then commit what they saved.
+name: Run job
+on:
+  workflow_call:
+    inputs:
+      commands:
+        description: Space-separated reuma commands
+        required: true
+        type: string
+      rehearsal:
+        required: true
+        type: boolean
+    secrets:
+      ENTSOE_API_TOKEN:
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # not the commit that triggered the run: an earlier try may have saved since
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -q -r requirements.lock && pip install -q --no-deps -e .
+      - name: Run
+        env:
+          ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}
+          COMMANDS: ${{ inputs.commands }}
+          REHEARSAL: ${{ inputs.rehearsal && '--rehearsal' || '' }}
+        run: |
+          failed=0
+          for command in $COMMANDS; do
+            python -m reuma.cli "$command" $REHEARSAL || failed=1  # one failure must not stop the next
+          done
+          exit $failed
+      - name: Commit
+        if: ${{ !cancelled() }}
+        run: |
+          git add data
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          scripts/check_records.sh HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Data: $(TZ=Europe/Athens date '+%Y-%m-%d %H:%M') Athens"
+          for try in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            git pull -q --rebase origin main
+          done
+          exit 1

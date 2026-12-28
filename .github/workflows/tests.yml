@@ -1,0 +1,33 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: pip install -r requirements.lock && pip install --no-deps -e .
+      - run: ruff check .
+      - run: pytest -q
+      - name: Saved records are unchanged
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A new branch has no "before", and a rewritten one may have lost it.
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            scripts/check_records.sh "$BEFORE" HEAD
+          else
+            scripts/check_records.sh "$(git merge-base origin/main HEAD)" HEAD
+          fi
