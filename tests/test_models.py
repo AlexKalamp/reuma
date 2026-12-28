@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from reuma.models import LightGBM, Ridge
+from reuma.models import Blend, LightGBM, Ridge
 
 
 @pytest.fixture(scope="module")
@@ -22,7 +22,7 @@ def data():
     return inputs, inputs["hour_mean_week"] + 20 * inputs["temperature"]
 
 
-@pytest.mark.parametrize("make", [Ridge, lambda: LightGBM(trees=200)])
+@pytest.mark.parametrize("make", [Ridge, lambda: LightGBM(trees=200), Blend])
 def test_models_learn_a_simple_pattern_and_repeat_exactly(data, make):
     inputs, actual = data
     train, test = inputs.iloc[:-240], inputs.iloc[-240:]

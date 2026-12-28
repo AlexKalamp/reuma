@@ -18,7 +18,7 @@ def training_days(first_target: date) -> date:
     return first_target - timedelta(days=2)
 
 
-def rolling(rows: pd.DataFrame, make_model: Callable, year: int) -> pd.Series:
+def rolling(rows: pd.DataFrame, make_model: Callable, year: int, first_month: int = 1) -> pd.Series:
     """Forecasts for every target day of `year`, from a model retrained each month.
 
     `rows` holds the model inputs plus `target` (the Athens day) and `actual`.
@@ -26,7 +26,7 @@ def rolling(rows: pd.DataFrame, make_model: Callable, year: int) -> pd.Series:
     if year >= FINAL_TEST_YEAR:
         raise FinalTestYear("2026 is reserved for the final test")
     forecasts = []
-    for month in range(1, 13):
+    for month in range(first_month, 13):
         in_month = rows["target"].map(lambda day, m=month: (day.year, day.month) == (year, m))
         if not in_month.any():
             continue

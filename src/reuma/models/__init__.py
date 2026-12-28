@@ -18,7 +18,7 @@ class Ridge:
     Weather and habits act differently at noon and at night, and one straight line cannot do both.
     """
 
-    def __init__(self, alpha: float = 10.0):
+    def __init__(self, alpha: float = 1.0):
         self.alpha = alpha
 
     @staticmethod
@@ -59,10 +59,10 @@ class LightGBM:
     def __init__(
         self,
         trees: int = 600,
-        leaves: int = 31,
+        leaves: int = 15,
         rate: float = 0.03,
-        min_rows: int = 40,
-        objective: str = "regression_l1",
+        min_rows: int = 100,
+        objective: str = "regression",
         quantile: float | None = None,
         threads: int = 2,
     ):
@@ -91,3 +91,18 @@ class LightGBM:
 
     def predict(self, inputs: pd.DataFrame) -> pd.Series:
         return pd.Series(self.model.predict(inputs), index=inputs.index) + inputs[BASE]
+
+
+class Blend:
+    """Plain average of the ridge and LightGBM forecasts. Their mistakes partly cancel out."""
+
+    def __init__(self):
+        self.parts = [Ridge(), LightGBM()]
+
+    def fit(self, inputs: pd.DataFrame, actual: pd.Series) -> Self:
+        for model in self.parts:
+            model.fit(inputs, actual)
+        return self
+
+    def predict(self, inputs: pd.DataFrame) -> pd.Series:
+        return sum(model.predict(inputs) for model in self.parts) / len(self.parts)
