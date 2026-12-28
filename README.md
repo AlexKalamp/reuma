@@ -31,6 +31,14 @@ cp .env.example .env    # then add your token
 .venv/bin/python scripts/backtest_2025.py
 ```
 
+## Daily jobs
+
+```
+.venv/bin/python -m reuma.cli forecast --rehearsal
+```
+
+Commands: `forecast`, `snapshot`, `wind-solar` and `score`. With `--rehearsal` they write to `data/rehearsal`, which is never scored. Without it they write to `data/public`, where a saved file can never be changed.
+
 ## Data sources
 
 ENTSO-E Transparency Platform and ADMIE (electricity), Open-Meteo.com (weather, CC BY 4.0). This project is not commercial.

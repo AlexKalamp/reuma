@@ -129,7 +129,7 @@ GitHub Actions (public repo)
 ```
 
 **Scheduling**
-- Scheduled GitHub jobs can start late or be skipped, sometimes by hours on new repositories. Schedule the morning job at 05:17, 06:17 and 07:17 UTC. The first success saves the forecast, and later runs see it and exit.
+- Scheduled GitHub jobs can start late or be skipped, sometimes by hours on new repositories. Schedule the morning job at 07:17, 08:17, 09:17 and 10:17 Athens time. The first success saves the forecast, and later runs see it and exit.
 - A forecast saved after 11:00 Athens but before the target day starts is marked **late**. It is shown, but left out of headline scores.
 - A forecast that does not exist when the target day starts is **missed**, permanently.
 - If more than 10% of days in the first month are late or missed, trigger the same workflow from an external free scheduler.
