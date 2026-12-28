@@ -1,6 +1,6 @@
 # Reuma: Greek Electricity Demand Forecaster
 
-Design spec, first agreed on 2026-12-24.
+Design spec, first agreed on 2026-12-24. Updated on 2026-12-28 after the data check.
 
 "Reuma" (ρεύμα, "electric current") is a working title. Items marked **[call]** are design choices that can still change. Items marked **[verify]** must be checked against live docs or data before code depends on them.
 
@@ -76,8 +76,8 @@ PAST DAYS   [ date picker ]  forecast vs official vs actual
 
 **Rules**
 - The ENTSO-E token is free but must be requested by email. It lives in a local `.env` and a GitHub Actions secret, and never in code, logs or the website.
-- ADMIE's file service is the backup source for load data. **[verify]** which file types match ENTSO-E's definitions before mixing sources.
-- **[verify]** ENTSO-E's re-use terms for each dataset before publishing raw values in the repository. If a dataset cannot be republished, keep it in a private cache and publish only what the terms allow.
+- There is no backup source for demand: ADMIE's files measure something different and arrive a day late. If this morning's demand is missing or incomplete, use a simpler model that does not need it, and label that forecast as the fallback.
+- ENTSO-E's official load forecast is CC BY 4.0. ADMIE allows us to publish actual demand, the wind and solar forecast and its own files as long as the project is not commercial. Credit both sources.
 - Open-Meteo's free tier is for non-commercial use and its data needs CC BY 4.0 attribution.
 - **[verify]** time resolution. Average 15-minute values to hourly MW.
 - Store times in UTC. A "day" is a calendar day in Europe/Athens, so clock-change days have 23 or 25 hours, and both must be tested.
@@ -105,7 +105,7 @@ An automated test must fail if any model input is timestamped after its permitte
 All models produce hourly MW for the target day.
 
 1. **Same as last week:** demand at the same local hour 7 days earlier. This is the minimum to beat.
-2. **Ridge regression:** simple and explainable.
+2. **Ridge regression:** simple and explainable. A version without this morning's demand is the fallback when that data is missing.
 3. **LightGBM:** the expected main model. It suits tabular data and runs quickly on a free job.
 
 **Inputs:** hour, weekday, month, holiday, day before/after holiday, days from Orthodox Easter, demand 48 h and 168 h earlier, recent daily averages, this morning's demand compared with last week, temperature, heating and cooling degrees, humidity, cloud and wind.
@@ -119,8 +119,8 @@ All models produce hourly MW for the target day.
 ```
 GitHub Actions (public repo)
   morning    data -> features -> forecast -> save -> deploy site
-  afternoon  save the official load forecast snapshot
-  evening    get wind + solar forecast -> score finished days -> deploy
+  afternoon  save the official load forecast snapshot -> deploy site
+  evening    (after 19:00 Athens) get wind + solar forecast -> score finished days -> deploy
   monthly    retrain -> check -> new model version
                      |
                      v
@@ -144,7 +144,7 @@ GitHub Actions (public repo)
 ```
 reuma/
   src/reuma/
-    sources/      ENTSO-E, Open-Meteo, ADMIE clients
+    sources/      ENTSO-E and Open-Meteo clients
     features/     pure functions that enforce the cutoff
     models/       baseline, ridge, LightGBM
     evaluate/     metrics, backtest, scoring
@@ -162,7 +162,7 @@ Python 3.12, pandas, scikit-learn, LightGBM, pytest and ruff. Pin dependencies. 
 
 **Backtest**
 - Rolling: train only on the past, forecast the next day, move forward.
-- Because suitable archived weather starts in March 2024, weather-based models have about 2 years 9 months of history. Use March 2024 to September 2025 for training, October to December 2025 for choosing settings, and **all of 2026 as the final test, looked at once.**
+- Because suitable archived weather starts in March 2024, weather-based models have about 2 years 9 months of history. Start training with March to December 2024. Choose features, settings and the model on **all of 2025**, month by month: train on everything before a month, forecast that month, move on. Every season then counts. **All of 2026 is the final test, looked at once,** and only after the year has ended and its last days are scoreable.
 - As the test moves through 2026, monthly retraining may use earlier test months. Settings stay fixed.
 
 **Measures:** MAE, RMSE, MAPE and bias, plus error in the size and hour of the daily peak. Break down by hour, season, weekday, holiday and very hot or cold days.

@@ -41,7 +41,7 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
 - **ADMIE:** no re-use licence found on its site. Treat as not permitted until ADMIE says otherwise.
 - **Open-Meteo:** CC BY 4.0, free for non-commercial use.
 
-**ADMIE's permission:** given by email, received by 28 December 2026. The request covered actual load, the wind and solar forecast, and ADMIE's forecast files, for non-commercial use with the source credited. Keep the reply, and check it for conditions before the first data is published.
+**ADMIE's permission:** given by email, received by 28 December 2026. It covers actual load, the wind and solar forecast, and ADMIE's forecast files. The only condition is that the app is not commercial. The reply is kept privately, not in this repository.
 
 ## Weather archive
 
