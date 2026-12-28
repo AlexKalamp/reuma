@@ -3,7 +3,7 @@
 .env.*
 !.env.example
 
-# Downloaded data: never commit until re-use terms are confirmed
+# Raw downloads stay local
 data/raw/
 data/cache/
 

@@ -2,7 +2,7 @@
 
 Design spec, first agreed on 2026-12-24. Updated on 2026-12-28 after the data check.
 
-"Reuma" (ρεύμα, "electric current") is a working title. Items marked **[call]** are design choices that can still change. Items marked **[verify]** must be checked against live docs or data before code depends on them.
+"Reuma" (ρεύμα) is Greek for "electric current". Items marked **[call]** are design choices that can still change. Items marked **[verify]** must be checked against live docs or data before code depends on them.
 
 ## 1. Intent
 

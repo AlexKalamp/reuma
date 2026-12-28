@@ -38,7 +38,7 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
   - **On the list:** day-ahead forecast of total load (6.1.b, item 1).
   - **Not on the list:** actual total load (6.1.a) and the wind and solar forecast (14.1.d).
 - **What that means:** data off the list is not automatically forbidden, but it is not cleared. The [2018 terms](https://eepublicdownloads.entsoe.eu/clean-documents/mc-documents/transparency-platform/ENTSOE_Transparency_Terms_Conditions.pdf) say to seek the owner's agreement where re-use could harm their rights. The current terms have not been read. For Greek data the owner to ask is ADMIE, the grid operator.
-- **ADMIE:** no re-use licence found on its site. Treat as not permitted until ADMIE says otherwise.
+- **ADMIE:** no re-use licence found on its site, so permission was requested. See below.
 - **Open-Meteo:** CC BY 4.0, free for non-commercial use.
 
 **ADMIE's permission:** given by email, received by 28 December 2026. It covers actual load, the wind and solar forecast, and ADMIE's forecast files. The only condition is that the app is not commercial. The reply is kept privately, not in this repository.
