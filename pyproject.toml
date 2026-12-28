@@ -9,11 +9,14 @@ description = "Daily forecast of Greek electricity demand, scored against the of
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "holidays==0.111",
+  "lightgbm==4.7.0",
   "matplotlib==3.11.2",
   "openpyxl==3.1.5",
   "pandas==3.1.2",
+  "python-dateutil==4.0.0",
   "python-dotenv==1.2.4",
   "requests==2.34.2",
+  "scikit-learn==1.10.0",
   "xlrd==2.0.2",
 ]
 
