@@ -59,7 +59,7 @@ flowchart LR
 - **Inputs:** a weather forecast for five cities, the calendar with Greek holidays and Orthodox Easter, and recent demand.
 - **Model:** the plain average of two models. Ridge regression is simple and handles conditions it has rarely seen. LightGBM, a set of small decision trees, finds combinations that a formula misses. They make different mistakes, and some cancel out.
 - **Likely range:** taken from the model's own recent errors at each hour. Real demand should fall inside it about 8 times out of 10.
-- **Running it:** GitHub Actions does the daily work and GitHub Pages hosts the site. There is no server and nothing to pay.
+- **Running it:** GitHub Actions does the daily work and GitHub Pages hosts the site. A free Cloudflare timer starts the jobs again in case GitHub misses one. There is no server and nothing to pay.
 
 ## Keeping the score honest
 

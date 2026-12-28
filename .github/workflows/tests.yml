@@ -43,6 +43,7 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - run: node --test timer/worker.test.mjs
       - run: npm ci
         working-directory: site
       - run: npm test
