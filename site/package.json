@@ -1,0 +1,23 @@
+{
+  "name": "reuma-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/commissioner": "6.0.1",
+    "chart.js": "4.6.4"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "jsdom": "29.1.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,236 @@
+// Every sentence the pages build themselves, in both languages. Fixed text is in the HTML files.
+
+import type { Verdict } from "./data";
+import type { Freshness } from "./state";
+
+export type Lang = "en" | "el";
+
+const LOCALE = { en: "en-GB", el: "el-GR" } as const;
+
+export interface Text {
+  number(value: number): string;
+  percent(value: number, digits?: number): string;
+  date(day: string): string;
+  moment(iso: string): string;
+  series: Record<"ours" | "official" | "actual" | "last_week", string>;
+  andRange: string;
+  strip: string;
+  greenest: string;
+  hour: string;
+  likely(low: string, high: string): string;
+  share(value: string): string;
+  range(from: string, to: string): string;
+  headline(when: "tomorrow" | "today", mw: string, hour: string): string;
+  againstWeek(percent: number): string;
+  intro(date: string): string;
+  official(mw: string, hour: string): string;
+  noOfficial: string;
+  saved(moment: string, onTime: boolean): string;
+  fallback: string;
+  notice: Record<Freshness, string>;
+  oldTitle(date: string): string;
+  chartLabel(low: string, lowHour: string, high: string, highHour: string): string;
+  scale(from: string): string;
+  greenTitle(from: string, to: string): string;
+  greenBody(day: string, best: string, over: boolean): string;
+  greenLater: string;
+  board: {
+    head: [string, string, string];
+    rows: Record<"ours" | "official" | "last_week", string>;
+    none: string;
+    early(days: number): string;
+    verdict: Record<Exclude<Verdict, "too early">, [string, string]>;
+    counts(c: { scored: number; missed: number; late: number; fallback: number }): string;
+    recent: string;
+    all: string;
+  };
+  past: {
+    none: string;
+    missed: [string, string];
+    unknown: string;
+    waiting: string;
+    errors(ours: string, official: string | null, week: string): string;
+    late: string;
+  };
+  error: string;
+  months: string[];
+}
+
+const formats = (lang: Lang) => {
+  const zone = { timeZone: "Europe/Athens" } as const;
+  const whole = new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 0, useGrouping: "always" });
+  const date = new Intl.DateTimeFormat(LOCALE[lang], {
+    timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+  const day = new Intl.DateTimeFormat(LOCALE[lang], { ...zone, day: "numeric", month: "long" });
+  const time = new Intl.DateTimeFormat("en-GB", { ...zone, hour: "2-digit", minute: "2-digit" });
+  const month = new Intl.DateTimeFormat(LOCALE[lang], { timeZone: "UTC", month: "short" });
+  return {
+    number: (v: number) => whole.format(v),
+    percent: (v: number, digits = 0) =>
+      `${new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)}%`,
+    date: (d: string) => date.format(new Date(`${d}T12:00:00Z`)),
+    clock: (iso: string) => [day.format(new Date(iso)), time.format(new Date(iso))] as const,
+    months: Array.from({ length: 12 }, (_, i) => month.format(new Date(Date.UTC(2025, i, 15)))),
+  };
+};
+
+const en = formats("en");
+const el = formats("el");
+const NB = "\u00a0";
+const NEAR = 1; // percent: closer than this reads as "about the same"
+
+export const TEXT: Record<Lang, Text> = {
+  en: {
+    ...en,
+    moment: (iso) => en.clock(iso).join(" at "),
+    series: {
+      ours: "Our forecast", official: "Official forecast",
+      actual: "Actual demand", last_week: "Same as last week",
+    },
+    andRange: " and likely range",
+    strip: "Wind and solar, 0 to 100% of demand",
+    greenest: "Greenest hours",
+    hour: "Hour",
+    likely: (low, high) => `Likely ${low} to ${high} MW`,
+    share: (v) => `Wind and solar: ${v} of demand`,
+    range: (from, to) => `${from} to ${to}`,
+    headline: (when, mw, hour) =>
+      `${when === "tomorrow" ? "Tomorrow" : "Today"}, demand should peak at ${mw}${NB}MW around${NB}${hour}`,
+    againstWeek: (p) =>
+      Math.abs(p) <= NEAR
+        ? "That is about the same as the average daily peak of the past week."
+        : `That is about ${Math.abs(p)}% ${p > 0 ? "higher" : "lower"} than the average daily peak of the past week.`,
+    intro: (date) =>
+      `This is how much electricity we expect Greece to use in each hour of ${date}. One megawatt (MW) is enough to run about 500 electric kettles at the same time.`,
+    official: (mw, hour) =>
+      `The official forecast, published by the grid operator, expects a peak of ${mw}${NB}MW around ${hour}.`,
+    noOfficial: "The official forecast is added in the afternoon.",
+    saved: (moment, onTime) =>
+      onTime
+        ? `Our forecast was saved on ${moment}, before the 11:00 deadline. It cannot be changed any more.`
+        : `Our forecast was saved on ${moment}, after the 11:00 deadline. It is shown, but does not count in the scores.`,
+    fallback:
+      "This morning’s demand was not available, so this forecast comes from a simpler backup model.",
+    notice: {
+      none: "The first forecast, for 1 January 2027, will be made on the morning of 31 December 2026.",
+      tomorrow: "",
+      today: "Tomorrow’s forecast is made this morning, usually by 11:00 Athens time. Until then, this is today’s.",
+      overdue: "Tomorrow’s forecast has not arrived. This is today’s forecast.",
+      old: "Something is wrong: there is no current forecast. The newest one is for a day that is over.",
+    },
+    oldTitle: (date) => `The newest forecast was for ${date}`,
+    chartLabel: (low, lowHour, high, highHour) =>
+      `Demand by hour. Lowest: ${low} MW at ${lowHour}. Highest: ${high} MW at ${highHour}. Use the left and right arrow keys to read each hour.`,
+    scale: (from) => `The vertical scale starts at ${from} MW, not zero, to make the differences visible.`,
+    greenTitle: (from, to) => `Greenest hours: ${from} to ${to}`,
+    greenBody: (day, best, over) =>
+      `Over the whole day, wind and solar are expected to equal about ${day} of demand. Between these hours they reach about ${best}, so this is when using electricity is likely to be greenest.` +
+      (over
+        ? " More than 100% means they could produce more than Greece is using at that moment. The extra can be exported, stored or switched off."
+        : ""),
+    greenLater: "Available this evening, once the official wind and solar forecast is published.",
+    board: {
+      head: ["", "Average error, MW", "Of demand"],
+      rows: { ours: "Our model", official: "Official forecast", last_week: "Same as last week" },
+      none: "No day has been scored yet. Each day is scored two days later, once real demand is known. The first score is expected on 3 January 2027.",
+      early: (days) =>
+        `Too early to tell. ${days} ${days === 1 ? "day has" : "days have"} been scored so far. We wait for 30 before saying who is better, because a few lucky days prove nothing.`,
+      verdict: {
+        close: ["Too close to call.", "The gap between us and the official forecast is small enough to be luck."],
+        ours: ["Our model is ahead.", "The gap is larger than luck would easily explain."],
+        official: ["The official forecast is ahead.", "The gap is larger than luck would easily explain."],
+      },
+      counts: (c) =>
+        `Since the start: ${c.scored} days scored, ${c.missed} missed, ${c.late} late, ${c.fallback} made with the backup model. Only forecasts saved on time count in the table.`,
+      recent: "Last 30 days",
+      all: "All days",
+    },
+    past: {
+      none: "Nothing to look back at yet. The first forecast day is 1 January 2027.",
+      missed: ["No forecast was saved for this day", "Missed days stay missed. We never fill them in afterwards, because then it would not be a forecast."],
+      unknown: "There is no information for this day yet.",
+      waiting: "This day has not been scored yet. Actual demand is added two days after the day ends.",
+      errors: (ours, official, week) =>
+        `Average error that day: ours ${ours} MW, ${official ? `official ${official} MW` : "official not saved"}, same as last week ${week} MW.`,
+      late: "This forecast was saved late, so it does not count in the scores.",
+    },
+    error: "The forecast data could not be read, so nothing is shown. Please try again later.",
+  },
+  el: {
+    ...el,
+    moment: (iso) => el.clock(iso).join(" στις "),
+    series: {
+      ours: "Η πρόβλεψή μας", official: "Επίσημη πρόβλεψη",
+      actual: "Πραγματική ζήτηση", last_week: "Ίδια με την περασμένη εβδομάδα",
+    },
+    andRange: " και πιθανό εύρος",
+    strip: "Άνεμος και ήλιος, 0 έως 100% της ζήτησης",
+    greenest: "Οι πιο πράσινες ώρες",
+    hour: "Ώρα",
+    likely: (low, high) => `Πιθανό εύρος ${low} έως ${high} MW`,
+    share: (v) => `Άνεμος και ήλιος: ${v} της ζήτησης`,
+    range: (from, to) => `${from} έως ${to}`,
+    headline: (when, mw, hour) =>
+      `${when === "tomorrow" ? "Αύριο" : "Σήμερα"} η ζήτηση αναμένεται να φτάσει έως τα ${mw}${NB}MW, γύρω${NB}στις${NB}${hour}`,
+    againstWeek: (p) =>
+      Math.abs(p) <= NEAR
+        ? "Είναι περίπου ίση με τη μέση ημερήσια αιχμή της τελευταίας εβδομάδας."
+        : `Είναι περίπου ${Math.abs(p)}% ${p > 0 ? "υψηλότερη" : "χαμηλότερη"} από τη μέση ημερήσια αιχμή της τελευταίας εβδομάδας.`,
+    intro: (date) =>
+      `Τόσο ρεύμα περιμένουμε να καταναλώσει η Ελλάδα κάθε ώρα της ημέρας: ${date}. Ένα μεγαβάτ (MW) αρκεί για να λειτουργούν ταυτόχρονα περίπου 500 βραστήρες νερού.`,
+    official: (mw, hour) =>
+      `Η επίσημη πρόβλεψη, που δημοσιεύει ο διαχειριστής του συστήματος, περιμένει αιχμή ${mw}${NB}MW γύρω στις ${hour}.`,
+    noOfficial: "Η επίσημη πρόβλεψη προστίθεται το απόγευμα.",
+    saved: (moment, onTime) =>
+      onTime
+        ? `Η πρόβλεψή μας αποθηκεύτηκε στις ${moment}, πριν από την προθεσμία των 11:00. Δεν μπορεί πλέον να αλλάξει.`
+        : `Η πρόβλεψή μας αποθηκεύτηκε στις ${moment}, μετά την προθεσμία των 11:00. Εμφανίζεται, αλλά δεν μετράει στη βαθμολογία.`,
+    fallback:
+      "Η σημερινή πρωινή ζήτηση δεν ήταν διαθέσιμη, οπότε η πρόβλεψη προέρχεται από ένα απλούστερο εφεδρικό μοντέλο.",
+    notice: {
+      none: "Η πρώτη πρόβλεψη, για την 1η Ιανουαρίου 2027, θα γίνει το πρωί της 31ης Δεκεμβρίου 2026.",
+      tomorrow: "",
+      today: "Η αυριανή πρόβλεψη γίνεται σήμερα το πρωί, συνήθως έως τις 11:00. Μέχρι τότε βλέπετε τη σημερινή.",
+      overdue: "Η αυριανή πρόβλεψη δεν έχει φτάσει. Βλέπετε τη σημερινή.",
+      old: "Κάτι δεν πάει καλά: δεν υπάρχει τρέχουσα πρόβλεψη. Η πιο πρόσφατη αφορά ημέρα που έχει περάσει.",
+    },
+    oldTitle: (date) => `Η πιο πρόσφατη πρόβλεψη ήταν για: ${date}`,
+    chartLabel: (low, lowHour, high, highHour) =>
+      `Ζήτηση ανά ώρα. Χαμηλότερη: ${low} MW στις ${lowHour}. Υψηλότερη: ${high} MW στις ${highHour}. Με το αριστερό και το δεξί βέλος διαβάζετε κάθε ώρα.`,
+    scale: (from) => `Η κάθετη κλίμακα ξεκινά από τα ${from} MW και όχι από το μηδέν, για να φαίνονται οι διαφορές.`,
+    greenTitle: (from, to) => `Οι πιο πράσινες ώρες: ${from} έως ${to}`,
+    greenBody: (day, best, over) =>
+      `Σε όλη την ημέρα, ο άνεμος και ο ήλιος αναμένεται να καλύψουν ποσότητα ίση με περίπου το ${day} της ζήτησης. Σε αυτές τις ώρες φτάνουν περίπου το ${best}, οπότε τότε η χρήση ρεύματος είναι πιθανότατα πιο πράσινη.` +
+      (over
+        ? " Πάνω από 100% σημαίνει ότι θα μπορούσαν να παράγουν περισσότερο από όσο καταναλώνει η Ελλάδα εκείνη τη στιγμή. Το πλεόνασμα μπορεί να εξαχθεί, να αποθηκευτεί ή να περικοπεί."
+        : ""),
+    greenLater: "Διαθέσιμο το βράδυ, όταν δημοσιευτεί η επίσημη πρόβλεψη για άνεμο και ήλιο.",
+    board: {
+      head: ["", "Μέσο σφάλμα, MW", "Της ζήτησης"],
+      rows: { ours: "Το μοντέλο μας", official: "Επίσημη πρόβλεψη", last_week: "Ίδια με την περασμένη εβδομάδα" },
+      none: "Δεν έχει βαθμολογηθεί ακόμη καμία ημέρα. Κάθε ημέρα βαθμολογείται δύο ημέρες αργότερα, όταν είναι γνωστή η πραγματική ζήτηση. Η πρώτη βαθμολογία αναμένεται στις 3 Ιανουαρίου 2027.",
+      early: (days) =>
+        `Είναι νωρίς για συμπεράσματα. ${days === 1 ? "Έχει βαθμολογηθεί 1 ημέρα" : `Έχουν βαθμολογηθεί ${days} ημέρες`} έως τώρα. Περιμένουμε τις 30 πριν πούμε ποιος είναι καλύτερος, γιατί λίγες τυχερές ημέρες δεν αποδεικνύουν τίποτα.`,
+      verdict: {
+        close: ["Πολύ κοντά για να κριθεί.", "Η διαφορά μας από την επίσημη πρόβλεψη είναι τόσο μικρή που μπορεί να οφείλεται στην τύχη."],
+        ours: ["Το μοντέλο μας προηγείται.", "Η διαφορά είναι μεγαλύτερη από όση θα εξηγούσε εύκολα η τύχη."],
+        official: ["Η επίσημη πρόβλεψη προηγείται.", "Η διαφορά είναι μεγαλύτερη από όση θα εξηγούσε εύκολα η τύχη."],
+      },
+      counts: (c) =>
+        `Από την αρχή: βαθμολογημένες ημέρες ${c.scored}, χαμένες ${c.missed}, εκπρόθεσμες ${c.late}, με εφεδρικό μοντέλο ${c.fallback}. Στον πίνακα μετρούν μόνο όσες προβλέψεις αποθηκεύτηκαν εγκαίρως.`,
+      recent: "Τελευταίες 30 ημέρες",
+      all: "Όλες οι ημέρες",
+    },
+    past: {
+      none: "Δεν υπάρχουν ακόμη προηγούμενες ημέρες. Η πρώτη ημέρα πρόβλεψης είναι η 1η Ιανουαρίου 2027.",
+      missed: ["Δεν αποθηκεύτηκε πρόβλεψη για αυτή την ημέρα", "Οι χαμένες ημέρες μένουν χαμένες. Δεν τις συμπληρώνουμε ποτέ εκ των υστέρων, γιατί τότε δεν θα ήταν πρόβλεψη."],
+      unknown: "Δεν υπάρχουν ακόμη στοιχεία για αυτή την ημέρα.",
+      waiting: "Αυτή η ημέρα δεν έχει βαθμολογηθεί ακόμη. Η πραγματική ζήτηση προστίθεται δύο ημέρες αφού τελειώσει η ημέρα.",
+      errors: (ours, official, week) =>
+        `Μέσο σφάλμα εκείνης της ημέρας: εμείς ${ours} MW, ${official ? `επίσημη ${official} MW` : "η επίσημη δεν αποθηκεύτηκε"}, ίδια με την περασμένη εβδομάδα ${week} MW.`,
+      late: "Αυτή η πρόβλεψη αποθηκεύτηκε εκπρόθεσμα, οπότε δεν μετράει στη βαθμολογία.",
+    },
+    error: "Δεν ήταν δυνατή η ανάγνωση των δεδομένων, οπότε δεν εμφανίζεται τίποτα. Δοκιμάστε ξανά αργότερα.",
+  },
+};

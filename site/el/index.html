@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reuma: η αυριανή ζήτηση ρεύματος στην Ελλάδα</title>
+<meta name="description" content="Καθημερινή πρόβλεψη της ζήτησης ρεύματος στην Ελλάδα, με δημόσια σύγκριση με την επίσημη πρόβλεψη.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="https://alexkalamp.github.io/reuma/">
+<link rel="alternate" hreflang="el" href="https://alexkalamp.github.io/reuma/el/">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<div class="wrap">
+<a class="skip" href="#content">Μετάβαση στο περιεχόμενο</a>
+<header class="top">
+<a class="brand" href="/reuma/el/">Reuma<span lang="el">ρεύμα</span></a>
+<nav>
+<a href="/reuma/el/" aria-current="page">Πρόβλεψη</a>
+<a href="/reuma/el/method/">Μέθοδος</a>
+<a href="https://github.com/AlexKalamp/reuma">GitHub</a>
+<a href="/reuma/" lang="en" hreflang="en">English</a>
+</nav>
+</header>
+<main id="content">
+<p class="lead">Καθημερινή πρόβλεψη της ζήτησης ρεύματος στην Ελλάδα, σε δημόσια σύγκριση με την επίσημη.</p>
+<noscript><p class="note">Η σελίδα χρειάζεται JavaScript για να δείξει την πρόβλεψη.</p></noscript>
+<p class="note" id="notice" role="status">Φόρτωση πρόβλεψης</p>
+<div id="forecast" hidden>
+<h1 id="headline"></h1>
+<p class="compare" id="compare"></p>
+<div id="about"></div>
+<ul class="legend" id="legend"></ul>
+<div class="plot" id="chart"></div>
+<p class="small soft" id="scale"></p>
+<details><summary>Εμφάνιση των αριθμών</summary><div class="scroll"><table class="numbers" id="numbers"></table></div></details>
+</div>
+<section id="green"><h2 id="green-title">Οι πιο πράσινες ώρες</h2><p id="green-body"></p></section>
+<section id="scores"><h2>Πόσο καλά τα πάμε;</h2><p>Κάθε πρόβλεψη συγκρίνεται με αυτό που πραγματικά συνέβη. Το μέσο σφάλμα δείχνει πόσα μεγαβάτ έξω έπεσε μια πρόβλεψη σε μια τυπική ώρα, άρα το μικρότερο είναι καλύτερο.</p><p>Η «ίδια με την περασμένη εβδομάδα» απλώς αντιγράφει τη ζήτηση πριν από επτά ημέρες. Κάθε χρήσιμη πρόβλεψη πρέπει να είναι καλύτερη από αυτήν.</p><div id="board"></div></section>
+<section id="look-back"><h2>Δείτε μια προηγούμενη ημέρα</h2><p>Επιλέξτε ημέρα για να συγκρίνετε τι προβλέψαμε εμείς, τι προέβλεψε η επίσημη πρόβλεψη και τι πραγματικά συνέβη. Η σκιασμένη περιοχή είναι το πιθανό εύρος μας: η πραγματική ζήτηση πρέπει να πέφτει μέσα του περίπου 8 στις 10 φορές.</p>
+<div class="picker" id="picker" hidden><button id="before" type="button">Προηγούμενη</button><label for="day">Ημέρα</label><input id="day" type="date"><button id="after" type="button">Επόμενη</button></div>
+<div id="past"></div></section>
+</main>
+<footer class="small soft"><p>Δεδομένα ηλεκτρισμού: <a href="https://transparency.entsoe.eu">ENTSO-E Transparency Platform</a> και <a href="https://www.admie.gr">ΑΔΜΗΕ</a>. Δεδομένα καιρού από το <a href="https://open-meteo.com">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, ως μέσος όρος πέντε πόλεων. Όλες οι ώρες είναι ώρα Αθήνας.</p><p>Μη εμπορική φοιτητική εργασία. Δεν συνδέεται με τον ENTSO-E ή τον ΑΔΜΗΕ. Χωρίς cookies και χωρίς παρακολούθηση.</p></footer>
+</div>
+</body>
+</html>
