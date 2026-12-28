@@ -4,6 +4,7 @@ Prints every table in docs/backtest-2025.md and draws its figures into data/cach
 """
 
 from concurrent.futures import ProcessPoolExecutor
+from datetime import date
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -45,25 +46,39 @@ def show(title: str, table: pd.DataFrame, digits: int = 0) -> None:
 
 def draw(table: pd.DataFrame, errors: pd.DataFrame) -> None:
     lines = {
-        "blend": ("Our blend", "#1f5fa8", "-"),
-        "official": ("Official forecast", "#c2541b", "--"),
-        "last_week": ("Same as last week", "#8a8a8a", ":"),
+        "blend": ("Our model", "-"),
+        "official": ("Official forecast", "--"),
+        "last_week": ("Same as last week", ":"),
+    }
+    themes = {  # the website's colours, for GitHub's light and dark pages
+        "": ("white", "#123440", "#cfdfe3", ("#0086a0", "#b5500a", "#7d929a")),
+        "_dark": ("#0d1117", "#e6f1f4", "#2a4753", ("#22a7c4", "#dd7a33", "#8ba2ab")),
     }
     local = table.index.tz_convert(ATHENS)
-    for by, label, file in (
-        (local.hour, "Hour of day, Athens time", "backtest_by_hour.png"),
-        (local.month, "Month of 2025", "backtest_by_month.png"),
-    ):
-        fig, ax = plt.subplots(figsize=(8, 4.2), layout="constrained")
-        for name, (text, colour, line) in lines.items():
-            mean = errors[name].groupby(by).mean()
-            ax.plot(mean.index, mean, color=colour, ls=line, lw=2, label=text)
-        ax.set(xlabel=label, ylabel="Average error, MW", ylim=(0, None))
-        ax.set_title(f"Backtest on 2025: average error by {label.split()[0].lower()}", loc="left")
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.grid(axis="y", alpha=0.3)
-        ax.legend(frameon=False)
-        fig.savefig(CACHE / file, dpi=150)
+    months = [date(2025, month, 1).strftime("%b") for month in range(1, 13)]
+    views = (
+        ("hour", local.hour, range(0, 24, 3), [f"{hour:02d}:00" for hour in range(0, 24, 3)]),
+        ("month", local.month, range(1, 13), months),
+    )
+    for suffix, (page, ink, rule, colours) in themes.items():
+        style = {"text.color": ink, "xtick.color": ink, "ytick.color": ink, "font.size": 11}
+        for by, groups, ticks, labels in views:
+            with plt.rc_context(style):
+                fig, ax = plt.subplots(figsize=(8, 4), layout="constrained", facecolor=page)
+                ax.set_facecolor(page)
+                for (name, (text, line)), colour in zip(lines.items(), colours, strict=True):
+                    mean = errors[name].groupby(groups).mean()
+                    ax.plot(mean.index, mean, color=colour, ls=line, lw=2.2, label=text)
+                ax.set(ylim=(0, None), xticks=ticks, xticklabels=labels)
+                title = f"Average error by {by}, MW (test on past data, 2025)"
+                ax.set_title(title, loc="left", fontsize=12, weight="bold", pad=34)
+                ax.spines[:].set_visible(False)
+                ax.tick_params(length=0)
+                ax.grid(axis="y", color=rule, lw=0.8)
+                place = {"loc": "lower left", "bbox_to_anchor": (-0.01, 1), "ncols": 3}
+                ax.legend(frameon=False, **place)
+                fig.savefig(CACHE / f"backtest_by_{by}{suffix}.png", dpi=150)
+                plt.close(fig)
 
 
 def main() -> None:
