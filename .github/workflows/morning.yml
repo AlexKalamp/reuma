@@ -14,6 +14,8 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+  pages: write
+  id-token: write
 jobs:
   morning:
     uses: ./.github/workflows/run-job.yml
@@ -22,3 +24,7 @@ jobs:
       rehearsal: ${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal }}
     secrets:
       ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}
+  publish: # separate, so a website problem cannot stop a forecast from being saved
+    needs: morning
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/publish.yml
