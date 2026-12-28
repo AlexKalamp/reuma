@@ -1,8 +1,8 @@
 # Data notes
 
-Answers to the **[verify]** items in [SPEC.md](../SPEC.md), with sources. Checked on 24 December 2026.
+Answers to the **[verify]** items in [SPEC.md](../SPEC.md), with sources. Checked on 24 and 28 December 2026.
 
-**Status:** Part A done (no ENTSO-E token needed). Part B is waiting for the token.
+**Status:** done, except that the morning publication time needs several real mornings.
 
 The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were confirmed from search extracts of the linked pages, not by opening them.
 
@@ -17,18 +17,19 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
 |---|---|---|
 | Market closing time in Greece | 13:00 Athens, so the 11:00 Athens deadline is right | Confirmed |
 | Re-use terms, official load forecast | On ENTSO-E's free re-use list (CC BY 4.0) | Confirmed |
-| Re-use terms, actual load, and wind and solar forecast | Not on the list, so not cleared for publishing | **Confirmed; permission needed from ADMIE** |
+| Re-use terms, actual load, and wind and solar forecast | Not on ENTSO-E's list; ADMIE gave permission in reply to our request | By email, 28 December 2026 |
 | ADMIE as backup for demand | Not usable: different definition, and published a day late | Confirmed |
-| ADMIE as source for the official forecast | Promising: keeps each version and its publication time | Compare with ENTSO-E in Part B |
+| ADMIE as source for the official forecast | Not the same forecast: differs from ENTSO-E's by 147 MW on average | Confirmed |
 | Weather archive | 12 UTC runs complete from 14 March 2024; 18 UTC only from 6 August 2024 | Confirmed |
-| Time resolution | ADMIE forecasts went from 30 to 15 minutes. ENTSO-E unknown | Part B |
-| Area covered, Crete | Connected in stages; effect on ENTSO-E's figure unknown | Part B |
+| Time resolution | Demand and its forecast: hourly, then 15 minutes from 13 November 2025. Wind and solar: from 9 October 2025 | Confirmed |
+| Area covered, Crete | No large step. A shift of up to about 130 MW in 2025 is possible | Checked; not fully explained |
+| This morning's demand by 11:00 | One afternoon check: published within 36 minutes | Needs several mornings |
 
 ## Market closing time and deadline
 
 - HEnEx Decision 101 (11 June 2024) puts the day-ahead closing time at 12:00 CET, 13:00 EET. [HEnEx timetable](https://www.enexgroup.gr/documents/20126/144557/20240611_Decision_10_TRS_ENG.pdf)
 - Regulation (EU) 543/2013, article 6(2)(b), requires the load forecast no later than two hours before that, and updates "when significant changes occur". So the deadline is 11:00 Athens. [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32013R0543)
-- Article 6(2)(a) requires actual load within one hour of each period. If Greece complies, demand up to 06:00 is public by about 07:00. Part B will measure this.
+- Article 6(2)(a) requires actual load within one hour of each period. If Greece complies, demand up to 06:00 is public by about 07:00. On 28 December 2026 at 17:51, demand was public up to 17:15. Mornings are still to be checked with `scripts/check_morning_hours.py`.
 - ENTSO-E's definitions set 18:00 Brussels (19:00 Athens) as the deadline for the wind and solar forecast, so the evening job must run after 19:00 Athens. [Detailed data descriptions](https://eepublicdownloads.entsoe.eu/clean-documents/mc-documents/transparency-platform/MOP/DetailedDescriptionDocument.pdf)
 
 ## Re-use terms
@@ -40,7 +41,7 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
 - **ADMIE:** no re-use licence found on its site. Treat as not permitted until ADMIE says otherwise.
 - **Open-Meteo:** CC BY 4.0, free for non-commercial use.
 
-Until ADMIE agrees, no actual load, wind and solar forecast, or ADMIE file values go into git or onto the site, including test recordings. The ENTSO-E day-ahead load forecast may be published with credit.
+**ADMIE's permission:** given by email, received by 28 December 2026. The request covered actual load, the wind and solar forecast, and ADMIE's forecast files, for non-commercial use with the source credited. Keep the reply, and check it for conditions before the first data is published.
 
 ## Weather archive
 
@@ -54,7 +55,7 @@ Every day from 14 March 2024 to 23 December 2026 (1,015 days), checked for all f
 | 12 UTC | 1,015 | 14 March 2024 | None |
 | 18 UTC | 869 | 6 August 2024 | 10 June 2026 is incomplete |
 
-**When runs become public:** the 12 UTC run on 24 December 2026 was available 6 h 33 min after its start. Open-Meteo says 4-6 hours is typical. One observation is not enough; Part B will record more.
+**When runs become public:** the 12 UTC run on 24 December 2026 was available 6 h 33 min after its start. Open-Meteo says 4-6 hours is typical. One observation is not enough.
 
 **Cost of an older run:** mean absolute difference from the 00 UTC run of the target day, for the weighted national average. 49 days, September 2024 to December 2025. That reference is itself a forecast, so only the differences between rows matter.
 
@@ -64,7 +65,7 @@ Every day from 14 March 2024 to 23 December 2026 (1,015 days), checked for all f
 | 18 UTC, evening before | 0.36 | 2.7 | 10.7 | 0.89 |
 | 00 UTC, same morning | 0.34 | 2.6 | 9.8 | 0.85 |
 
-Reproduce with `scripts/compare_weather_runs.py`. The numbers come from an earlier version of that script with the same method and weights rounded to three decimals; the final version has not yet had a complete run, because the free hourly quota ran out.
+Reproduce with `scripts/compare_weather_runs.py`. Last run in full on 28 December 2026.
 
 **Limits the report must state**
 - Open-Meteo calls the early runs "IFS Cycle 49R1 hindcasts". That model version only became operational on [12 November 2024](https://confluence.ecmwf.int/plugins/viewsource/viewpagesrc.action?pageId=536226604). Earlier runs were therefore made later with a newer model, and may be slightly better than what was available then. This affects training data only.
@@ -84,17 +85,49 @@ Reproduce with `scripts/compare_weather_runs.py`. The numbers come from an earli
 
 **`ISP1DayAheadLoadForecast`, day-ahead load forecast**
 - Version `_01` appears around 09:20 Athens the day before; `_02` around 13:20. In the 280 days listed (1 January to 7 October 2023), `_01` met the 11:00 deadline on 277. Samples from 2024, 2025 and 2026 show the same times. File timestamps on the server agree.
-- If `_01` matches ENTSO-E's figure, it gives a backtest benchmark known to predate our deadline, removing the "may have been revised" limit in SPEC.md section 5.
+- It is not the forecast ENTSO-E publishes. Over 4,966 hours `_01` differs from it by 147 MW on average, and shifting it by an hour either way makes the match much worse. It cannot prove when ENTSO-E's version was made, so the "may have been revised" limit in SPEC.md section 5 stays.
+- It is less accurate than ENTSO-E's version on the same sample hours: MAE 203 against 190 MW (2023), 165 against 132 (2024), 179 against 142 (2025).
 - Uses **Brussels** days, 01:00 to 01:00 Athens. Two independent signs: on 31 March 2024 the placeholder values sit at 02:00-03:00, the hour skipped in Brussels time, and forecast solar output peaks at 12:25, which is solar noon in Brussels time.
 - Clock-change days still have 48 or 96 values: one hour is filler in spring and one is missing in autumn. Those hours cannot be scored from this file.
 - 30-minute steps in the 2023, 2024 and March 2025 samples; 15-minute steps in the October 2025 samples.
+
+## ENTSO-E data
+
+Greece is `10YGR-HTSO-----Y`. January 2023 to September 2026, downloaded with `scripts/fetch_entsoe.py` and checked with `scripts/check_entsoe.py`. October-December 2026 is not downloaded yet.
+
+- **Duplicates:** none. **Zero values:** none.
+- **Missing:** both forecasts for the whole of 27 October 2024 (the autumn clock change); actual demand for one hour that day and one hour on 29 March 2026 (the spring clock change).
+- **Format:** values equal to the one before are left out of the reply, so they must be filled back in. A hidden gap would look like a long flat stretch; the longest in demand is 3 hours.
+- **Suspicious hours:** on 11 March 2024 demand drops from 5,798 to 4,135 MW for one hour and returns; on 26 May 2025 it falls about 1,000 MW for two hours from 16:00. These look like recording faults, but we have no proof. They are kept as published.
+- **Next day's forecasts:** at 17:53 Athens on 28 December 2026, both the demand forecast and the wind and solar forecast for the next day were available.
+
+## Numbers to beat
+
+The final test year, 2026, is not included. Both forecasts are scored on the same 26,105 hours, January 2023 to December 2025. `scripts/score_benchmarks.py`
+
+| | MAE, MW | RMSE, MW | MAPE | Bias, MW |
+|---|---|---|---|---|
+| Official forecast | 165 | 240 | 2.90% | +14 |
+| Same as last week | 438 | 608 | 7.59% | -2 |
+
+| Official forecast by year | MAE, MW | MAPE |
+|---|---|---|
+| 2023 | 218 | 3.84% |
+| 2024 | 133 | 2.33% |
+| 2025 | 146 | 2.55% |
+
+- The official forecast improved sharply after 2023, so 2024-2025 is the fairer target.
+- It is weakest from 10:00 to 16:59 (MAE 222-293 MW, against 90-95 MW from 01:00 to 06:59). Solar on rooftops and local networks is a likely reason, not a proven one.
+- October to December 2025, the planned validation period: official 150 MW, last week 276 MW. That is the easiest season for "same as last week", so it is not typical of the year.
+- These are ENTSO-E's stored values, which may have been revised after our deadline.
 
 ## Crete
 
 - Connected to the Peloponnese by a smaller AC link, then to Attica by a 1,000 MW DC link that began operating in [May 2025](https://www.offshore-energy.biz/2025/05/12/trial-ops-underway-greeces-e1b-subsea-electricity-interconnection-weeks-away-from-start-up). Local fossil-fuel plants stopped supplying the island on [17 December 2025](https://www.capital.gr/epixeiriseis/3964184/admie-ulopoiithike-i-pliris-ilektrodotisi-tis-kritis-me-kathari-energeia/).
 - ADMIE's load file counts only the flow to Crete, not Crete's whole demand. In sample days that flow averaged about 80 MW, against a Crete demand of about 350 MW.
 - In 21 days from October to December 2025 there was no obvious change in the gap between ADMIE's load and forecast. That does not rule out a step in both.
-- Part B must check ENTSO-E's figure for a step in May-December 2025. This falls at the end of the training period and in the validation period, so it could bias the choice of model.
+- **ENTSO-E's demand figure:** the night-time gap between it and ADMIE's load file was 109-201 MW by quarter in 2024 and 230-278 MW in 2025. The largest rise from the same quarter a year before is about 130 MW, roughly 2% of demand. It was already higher in January-March 2025, before the Attica link, so the link is not a clear cause.
+- The official forecast's bias shows no lasting jump in 2025. There is no reason to move the training start date. Including recent demand as a model input lets the model follow slow changes.
 
 ## Holidays
 
