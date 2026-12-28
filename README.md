@@ -2,7 +2,7 @@
 
 Daily forecast of Greek electricity demand, scored publicly against the official forecast.
 
-**Status:** backtest done, daily forecasts not started yet.
+**Status:** daily forecasts start with 1 January 2027. Each one is saved in `data/public` before the day it describes.
 
 On 2025, the year used to choose the model, the official forecast had an average error of 146 MW, our best model 158 MW, and "same as last week" 437 MW. The final test on 2026 has not been run. [Backtest results](docs/backtest-2025.md)
 

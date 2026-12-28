@@ -36,6 +36,8 @@ def main() -> None:
         print(COMMANDS[options.command](folders, sources, lambda: pd.Timestamp.now(tz="UTC")))
     except jobs.NotReady as reason:
         print(f"Not ready, a later run will try again: {reason}")
+    except jobs.NotLiveYet as reason:
+        print(f"Nothing saved: {reason}")
 
 
 if __name__ == "__main__":
