@@ -23,7 +23,7 @@ def rolling(rows: pd.DataFrame, make_model: Callable, year: int, first_month: in
 
     `rows` holds the model inputs plus `target` (the Athens day) and `actual`.
     """
-    if year >= FINAL_TEST_YEAR:
+    if year == FINAL_TEST_YEAR:
         raise FinalTestYear("2026 is reserved for the final test")
     forecasts = []
     for month in range(first_month, 13):

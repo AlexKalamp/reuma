@@ -46,7 +46,12 @@ def for_target(target: date, folder: Path) -> pd.DataFrame:
     path = folder / f"{run_for(target):%Y%m%dT%H}.csv"
     frame = pd.read_csv(path, index_col=["city", "time"])
     frame.index = frame.index.set_levels(pd.to_datetime(frame.index.levels[1], utc=True), level=1)
-    hours = national(frame).reindex(day_hours(target))
+    return for_day(frame, target)
+
+
+def for_day(run_frame: pd.DataFrame, target: date) -> pd.DataFrame:
+    """National weather for the target day from its own run."""
+    hours = national(run_frame).reindex(day_hours(target))
     if hours.isna().any(axis=None):
         raise ValueError(f"the weather run for {target} does not cover the whole day")
     hours.attrs["run"] = run_for(target)

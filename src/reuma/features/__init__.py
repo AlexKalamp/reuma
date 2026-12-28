@@ -174,6 +174,8 @@ def _add_weather(
 
 
 def _forecast_for(day: date, weather: Mapping[date, pd.DataFrame]) -> pd.DataFrame:
+    if day not in weather:
+        raise InputGap(f"no weather forecast for {day}")
     frame = weather[day]
     run: datetime = frame.attrs.get("run", run_for(day))
     if run > run_for(day):

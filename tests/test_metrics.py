@@ -35,6 +35,10 @@ def test_2026_is_refused_by_athens_date():
             score(hours(start, 1, [1]), hours(start, 1, [1]))
 
 
+def test_live_days_in_2027_can_be_scored():
+    assert score(hours("2027-01-01", 24, [5.0] * 24), hours("2027-01-01", 24, [5.0] * 24))
+
+
 def test_last_week_uses_the_same_local_hour_across_clock_changes():
     demand = hours("2025-03-17", 24 * 28)
     last_week = same_as_last_week(demand)

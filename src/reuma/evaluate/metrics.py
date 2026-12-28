@@ -18,7 +18,7 @@ def score(actual: pd.Series, forecast: pd.Series) -> dict[str, float]:
         raise ValueError("actual and forecast must cover the same hours")
     if actual.isna().any() or forecast.isna().any():
         raise ValueError("missing values must be removed before scoring")
-    if (actual.index.tz_convert(ATHENS).year >= FINAL_TEST_YEAR).any():
+    if (actual.index.tz_convert(ATHENS).year == FINAL_TEST_YEAR).any():
         raise FinalTestYear("2026 is reserved for the final test")
     error = forecast - actual
     return {
