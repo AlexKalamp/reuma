@@ -106,11 +106,12 @@ All models produce hourly MW for the target day.
 
 1. **Same as last week:** demand at the same local hour 7 days earlier. This is the minimum to beat.
 2. **Ridge regression:** simple and explainable. A version without this morning's demand is the fallback when that data is missing.
-3. **LightGBM:** the expected main model. It suits tabular data and runs quickly on a free job.
+3. **LightGBM:** boosted decision trees. Suits tabular data and runs quickly on a free job.
+4. **Blend, version 1 of the live model:** the plain average of ridge and LightGBM. Chosen on 2025, where it had the smallest error of our models (approved 2026-12-28; [results](docs/backtest-2025.md)). Its settings are frozen.
 
 **Inputs:** hour, weekday, month, holiday, day before/after holiday, days from Orthodox Easter, demand 48 h and 168 h earlier, recent daily averages, this morning's demand compared with last week, temperature, heating and cooling degrees, humidity, cloud and wind.
 
-**Uncertainty band:** 10th to 90th percentile, using quantile models or past residuals. Report how often actual demand falls inside it. The target is about 80%.
+**Uncertainty band:** 10th to 90th percentile of the model's own errors at that hour over the previous 90 days. Report how often actual demand falls inside it. The target is about 80%.
 
 **Choosing the live model:** pick on validation data only, then freeze it with a version number. Retrain monthly on newer data with the same settings. Any change of method gets a new version, shown on the site.
 
