@@ -287,13 +287,13 @@ def write_summary(root: Path, today: date) -> None:
         "late": sum(r["status"] == "late" for r in forecasts.values()),
         "fallback": sum(r["model"] == "fallback" for r in forecasts.values()),
         "without_official": len(on_time) - len(fair),
-        "last_30_days": _totals(recent),
-        "all": _totals(fair),
+        "last_30_days": totals(recent),
+        "all": totals(fair),
     }
     (root / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
 
 
-def _totals(scores: dict[date, dict]) -> dict:
+def totals(scores: dict[date, dict]) -> dict:
     """Averages over hours, on days that are on time and have all three forecasts."""
     result: dict = {"days": len(scores)}
     if not scores:

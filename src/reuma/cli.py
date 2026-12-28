@@ -1,4 +1,4 @@
-"""python -m reuma.cli <forecast|snapshot|wind-solar|score> [--rehearsal]"""
+"""python -m reuma.cli <forecast|snapshot|wind-solar|score|site> [--rehearsal]"""
 
 import argparse
 import os
@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
 
-from reuma import jobs
+from reuma import jobs, site_data
 from reuma.sources.live import LiveSources
 
 COMMANDS = {
@@ -20,11 +20,14 @@ COMMANDS = {
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="reuma")
-    parser.add_argument("command", choices=COMMANDS)
+    parser.add_argument("command", choices=[*COMMANDS, "site"])
     parser.add_argument(
         "--rehearsal", action="store_true", help="write to data/rehearsal, which is never scored"
     )
     options = parser.parse_args()
+    if options.command == "site":  # always from the public record
+        site_data.build(Path("data/public"), Path("site/public/data"), pd.Timestamp.now(tz="UTC"))
+        return
     load_dotenv(".env")
     folders = jobs.Folders(
         Path("data/rehearsal" if options.rehearsal else "data/public"),
