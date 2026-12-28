@@ -2,7 +2,12 @@
 
 Daily forecast of Greek electricity demand, scored publicly against the official forecast.
 
-**Status:** checking the data. No forecasts yet. The design is in [SPEC.md](SPEC.md) and the data findings are in [docs/data-notes.md](docs/data-notes.md).
+**Status:** backtest done, daily forecasts not started yet.
+
+On 2025, the year used to choose the model, the official forecast had an average error of 146 MW, our best model 158 MW, and "same as last week" 437 MW. The final test on 2026 has not been run. [Backtest results](docs/backtest-2025.md)
+
+- [SPEC.md](SPEC.md): design and rules
+- [docs/data-notes.md](docs/data-notes.md): what we found in the data
 
 ## Setup
 
@@ -14,3 +19,18 @@ python3.12 -m venv .venv
 cp .env.example .env    # then add your token
 .venv/bin/pytest
 ```
+
+## Reproduce the backtest
+
+```
+.venv/bin/python scripts/fetch_entsoe.py
+.venv/bin/python scripts/fetch_weather.py      # about 7 minutes, limited by the free service
+.venv/bin/python scripts/score_benchmarks.py
+.venv/bin/python scripts/build_inputs.py
+.venv/bin/python scripts/compare_models.py
+.venv/bin/python scripts/backtest_2025.py
+```
+
+## Data sources
+
+ENTSO-E Transparency Platform and ADMIE (electricity), Open-Meteo.com (weather, CC BY 4.0). This project is not commercial.
