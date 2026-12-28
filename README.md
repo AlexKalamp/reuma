@@ -2,6 +2,8 @@
 
 Daily forecast of Greek electricity demand, scored publicly against the official forecast.
 
+**Website:** [English](https://alexkalamp.github.io/reuma/) | [Ελληνικά](https://alexkalamp.github.io/reuma/el/)
+
 **Status:** daily forecasts start with 1 January 2027. Each one is saved in `data/public` before the day it describes.
 
 On 2025, the year used to choose the model, the official forecast had an average error of 146 MW, our best model 158 MW, and "same as last week" 437 MW. The final test on 2026 has not been run. [Backtest results](docs/backtest-2025.md)
@@ -38,6 +40,13 @@ cp .env.example .env    # then add your token
 ```
 
 Commands: `forecast`, `snapshot`, `wind-solar` and `score`. With `--rehearsal` they write to `data/rehearsal`, which is never scored. Without it they write to `data/public`, where a saved file can never be changed.
+
+## Website
+
+```
+.venv/bin/python -m reuma.cli site    # writes site/public/data from data/public
+cd site && npm ci && npm run dev
+```
 
 ## Data sources
 

@@ -24,7 +24,7 @@ It is a CV project for an Electrical & Computer Engineering student. It has to s
 **Non-goals for v1**
 - Price forecasting, intraday updates, or forecasts beyond tomorrow.
 - Our own wind and solar model. We use the official wind and solar forecast.
-- Accounts, notifications, a Greek interface, or native mobile apps.
+- Accounts, notifications, or native mobile apps.
 - Deep-learning models. They can come later if the simple models leave clear room for improvement.
 
 **Anti-goals (failure even if it "works")**
@@ -35,7 +35,7 @@ It is a CV project for an Electrical & Computer Engineering student. It has to s
 
 ## 3. What the user sees
 
-One responsive page with three sections, plus a Method page.
+One responsive page with three sections, plus a Method page. Both are in English and Greek, at separate addresses (Greek added 2026-12-28).
 
 ```
 REUMA                                   Method | Report | GitHub
