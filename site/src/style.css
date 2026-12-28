@@ -28,6 +28,9 @@ a { color: inherit; text-underline-offset: 4px; text-decoration: underline 2px v
 
 .top { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; }
 .brand { font-weight: 750; font-size: 21px; letter-spacing: -0.01em; text-decoration: none; }
+.mark { height: 1.15em; vertical-align: -0.22em; margin-right: 8px; }
+.mark path { fill: none; stroke: var(--ours); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.mark circle { fill: var(--sun1); }
 .brand span { font-weight: 350; color: var(--soft); margin-left: 8px; }
 .top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .lead { color: var(--soft); margin: 8px 0 0; }
