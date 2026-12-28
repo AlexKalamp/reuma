@@ -150,7 +150,7 @@ export const TEXT: Record<Lang, Text> = {
       none: "Nothing to look back at yet. The first forecast day is 1 January 2027.",
       missed: ["No forecast was saved for this day", "Missed days stay missed. We never fill them in afterwards, because then it would not be a forecast."],
       unknown: "There is no information for this day yet.",
-      waiting: "This day has not been scored yet. Actual demand is added two days after the day ends.",
+      waiting: "This day has not been scored yet. Actual demand is added two days later.",
       errors: (ours, official, week) =>
         `Average error that day: ours ${ours} MW, ${official ? `official ${official} MW` : "official not saved"}, same as last week ${week} MW.`,
       late: "This forecast was saved late, so it does not count in the scores.",
@@ -226,7 +226,7 @@ export const TEXT: Record<Lang, Text> = {
       none: "Δεν υπάρχουν ακόμη προηγούμενες ημέρες. Η πρώτη ημέρα πρόβλεψης είναι η 1η Ιανουαρίου 2027.",
       missed: ["Δεν αποθηκεύτηκε πρόβλεψη για αυτή την ημέρα", "Οι χαμένες ημέρες μένουν χαμένες. Δεν τις συμπληρώνουμε ποτέ εκ των υστέρων, γιατί τότε δεν θα ήταν πρόβλεψη."],
       unknown: "Δεν υπάρχουν ακόμη στοιχεία για αυτή την ημέρα.",
-      waiting: "Αυτή η ημέρα δεν έχει βαθμολογηθεί ακόμη. Η πραγματική ζήτηση προστίθεται δύο ημέρες αφού τελειώσει η ημέρα.",
+      waiting: "Αυτή η ημέρα δεν έχει βαθμολογηθεί ακόμη. Η πραγματική ζήτηση προστίθεται δύο ημέρες αργότερα.",
       errors: (ours, official, week) =>
         `Μέσο σφάλμα εκείνης της ημέρας: εμείς ${ours} MW, ${official ? `επίσημη ${official} MW` : "η επίσημη δεν αποθηκεύτηκε"}, ίδια με την περασμένη εβδομάδα ${week} MW.`,
       late: "Αυτή η πρόβλεψη αποθηκεύτηκε εκπρόθεσμα, οπότε δεν μετράει στη βαθμολογία.",
