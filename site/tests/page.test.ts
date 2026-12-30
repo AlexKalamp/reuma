@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/chart", () => ({ drawChart: vi.fn(), lowest: () => 4000 }));
+vi.mock("../src/scatter", () => ({ drawScatter: vi.fn() }));
 
 const hours = Array.from({ length: 24 }, (_, i) =>
   new Date(Date.UTC(2027, 0, 5, 22 + i)).toISOString().replace(":00.000Z", "Z"));
@@ -12,7 +13,13 @@ const day = (change = {}) => ({
   target: "2027-01-06", created: "2027-01-05T05:20:00Z", status: "on time", model: "blend",
   version: "v1/2027-01", time: hours, mw: [...flat(5000).slice(1), 7306], low: flat(4900),
   high: flat(7400), against_week: 4, official: flat(5100), share: flat(20),
-  green: { first: 11, end: 14, share: 112, day_share: 42 }, actual: null, scores: null, ...change,
+  green: { first: 11, end: 14, share: 112, day_share: 42 }, actual: null, scores: null,
+  week_earlier: {
+    target: { date: "2027-01-06", temperature: { mean: 5, min: 2, max: 9 }, holiday: { en: "Epiphany", el: "Θεοφάνεια" }, mw: 6000 },
+    earlier: { date: "2026-12-30", temperature: { mean: 9, min: 6, max: 13 }, holiday: null, mw: 5000 },
+    weather_effect: "up", change: 20,
+  },
+  ...change,
 });
 const index = (change = {}) => ({
   updated: "2027-01-05", first: "2027-01-01", latest: "2027-01-06",
@@ -99,6 +106,29 @@ describe("main page", () => {
       expect(seen("notice")).toContain("could not be read");
       expect(seen("headline") + seen("board") + seen("past")).toBe("");
     }
+  });
+  it("explains the day against a week earlier", async () => {
+    await open("index.html", index(), day(), EVENING);
+    expect(seen("why-title")).toBe("Why tomorrow looks like this");
+    expect(seen("why-text")).toMatch(/4.°C colder.*pushes demand up.*public holiday.*20% more demand/);
+    expect(seen("why-table")).toContain("Epiphany");
+    await open("el/index.html", index(), day(), EVENING);
+    expect(seen("why-table")).toContain("Θεοφάνεια");
+    await open("index.html", index(), day({ week_earlier: null }), EVENING);
+    expect(seen("why")).toBe("");
+  });
+  it("finds the best time for the chosen number of hours", async () => {
+    const share = flat(10).map((v, i) => (i >= 11 && i < 14 ? 100 + i : v));
+    await open("index.html", index(), day({ share }), EVENING);
+    expect(seen("best-text")).toContain("Best 2 hours: 12:00 to 14:00");
+    document.querySelector<HTMLElement>('#best [data-show="4"]')!.click();
+    expect(seen("best-text")).toMatch(/Best 4 hours: 10:00 to 14:00/);
+    await open("index.html", index(), day({ share }), "2027-01-06T13:30Z"); // 15:30 in Athens, same day
+    expect(seen("best-text")).toContain("16:00 to 18:00");
+    await open("index.html", index(), day({ share }), "2027-01-06T21:30Z");
+    expect(seen("best-text")).toContain("not enough of today left");
+    await open("index.html", index(), day({ share: null, green: null }), EVENING);
+    expect(seen("best")).toBe("");
   });
   it("only names a winner when the data says so", async () => {
     const won = index({ scoreboard: { ...index().scoreboard, verdict: "official" } });

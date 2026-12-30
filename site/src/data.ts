@@ -29,6 +29,20 @@ export interface Day {
   green: { first: number; end: number; share: number; day_share: number } | null;
   actual: number[] | null;
   scores: { ours: Score; official: Score | null; last_week: Score } | null;
+  week_earlier: {
+    target: Side;
+    earlier: Side;
+    weather_effect: "up" | "down" | "little";
+    change: number;
+  } | null;
+}
+
+/** One of the two days in the comparison with a week earlier. */
+export interface Side {
+  date: string;
+  temperature: { mean: number; min: number; max: number };
+  holiday: { en: string; el: string } | null;
+  mw: number;
 }
 
 export class BadData extends Error {}

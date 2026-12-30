@@ -34,6 +34,21 @@ export interface Text {
   greenTitle(from: string, to: string): string;
   greenBody(day: string, best: string, over: boolean): string;
   greenLater: string;
+  best(length: number, from: string, to: string, share: string): string;
+  worst(from: string, to: string, share: string): string;
+  noWindow: string;
+  degrees(value: number): string;
+  why: {
+    title: Record<"tomorrow" | "today", string>;
+    rows: [string, string, string, string];
+    normal: string;
+    range(low: string, high: string): string;
+    warmer(degrees: string, colder: boolean): string;
+    sameTemperature: string;
+    effect: Record<"up" | "down" | "little", string>;
+    holiday: Record<"now" | "then" | "both", string>;
+    change(percent: number): string;
+  };
   board: {
     head: [string, string, string];
     rows: Record<"ours" | "official" | "last_week", string>;
@@ -56,10 +71,14 @@ export interface Text {
     models: Record<"blend" | "ridge" | "lightgbm", string>;
     chartLabel(model: string, error: string): string;
     error(day: string, year: string): string;
+    working: string;
+    off: string;
   };
   error: string;
   months: string[];
 }
+
+const NB = "\u00a0";
 
 const formats = (lang: Lang) => {
   const zone = { timeZone: "Europe/Athens" } as const;
@@ -69,11 +88,13 @@ const formats = (lang: Lang) => {
   });
   const day = new Intl.DateTimeFormat(LOCALE[lang], { ...zone, day: "numeric", month: "long" });
   const time = new Intl.DateTimeFormat("en-GB", { ...zone, hour: "2-digit", minute: "2-digit" });
+  const degree = new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 });
   const month = new Intl.DateTimeFormat(LOCALE[lang], { timeZone: "UTC", month: "short" });
   return {
     number: (v: number) => whole.format(v),
     percent: (v: number, digits = 0) =>
       `${new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)}%`,
+    degrees: (v: number) => `${degree.format(v)}${NB}°C`,
     date: (d: string) => date.format(new Date(`${d}T12:00:00Z`)),
     clock: (iso: string) => [day.format(new Date(iso)), time.format(new Date(iso))] as const,
     months: Array.from({ length: 12 }, (_, i) => month.format(new Date(Date.UTC(2025, i, 15)))),
@@ -82,7 +103,6 @@ const formats = (lang: Lang) => {
 
 const en = formats("en");
 const el = formats("el");
-const NB = "\u00a0";
 const NEAR = 1; // percent: closer than this reads as "about the same"
 
 export const TEXT: Record<Lang, Text> = {
@@ -135,6 +155,32 @@ export const TEXT: Record<Lang, Text> = {
         ? " More than 100% means they could produce more than Greece is using at that moment. The extra can be exported, stored or switched off."
         : ""),
     greenLater: "Available this evening, once the official wind and solar forecast is published.",
+    best: (length, from, to, share) =>
+      `Best ${length === 1 ? "hour" : `${length} hours`}: ${from} to ${to}, when wind and solar should reach about ${share} of demand.`,
+    worst: (from, to, share) => `The least green choice is ${from} to ${to}, with about ${share}.`,
+    noWindow: "There is not enough of today left for this. Tomorrow’s hours appear in the evening.",
+    why: {
+      title: { tomorrow: "Why tomorrow looks like this", today: "Why today looks like this" },
+      rows: ["Average temperature", "Lowest and highest", "Holiday", "Average demand"],
+      normal: "No",
+      range: (low, high) => `${low} to ${high}`,
+      warmer: (d, colder) => `It should be ${d} ${colder ? "colder" : "warmer"} than a week earlier`,
+      sameTemperature: "The temperature should be about the same as a week earlier",
+      effect: {
+        up: ", which usually means more heating or cooling and pushes demand up.",
+        down: ", which usually means less heating or cooling and pulls demand down.",
+        little: ", which should change heating and cooling very little.",
+      },
+      holiday: {
+        now: "It is a public holiday, and demand is usually lower when offices and factories close.",
+        then: "A week earlier was a public holiday, when demand is usually lower, so a rise is normal.",
+        both: "Both days are public holidays, when demand is usually lower.",
+      },
+      change: (p) =>
+        Math.abs(p) <= NEAR
+          ? "Overall, we expect about the same demand as a week earlier."
+          : `Overall, we expect ${Math.abs(p)}% ${p > 0 ? "more" : "less"} demand than a week earlier.`,
+    },
     board: {
       head: ["", "Average error, MW", "Of demand"],
       rows: { ours: "Our model", official: "Official forecast", last_week: "Same as last week" },
@@ -165,6 +211,8 @@ export const TEXT: Record<Lang, Text> = {
       chartLabel: (model, error) =>
         `${model} and actual demand on one day of 2025. Average error ${error} MW. Use the left and right arrow keys to read each hour.`,
       error: (day, year) => `Average error on this day: ${day} MW. Over all of 2025: ${year} MW.`,
+      working: "Working day",
+      off: "Weekend or holiday",
     },
     error: "The forecast data could not be read, so nothing is shown. Please try again later.",
   },
@@ -217,6 +265,32 @@ export const TEXT: Record<Lang, Text> = {
         ? " Πάνω από 100% σημαίνει ότι θα μπορούσαν να παράγουν περισσότερο από όσο καταναλώνει η Ελλάδα εκείνη τη στιγμή. Το πλεόνασμα μπορεί να εξαχθεί, να αποθηκευτεί ή να περικοπεί."
         : ""),
     greenLater: "Διαθέσιμο το βράδυ, όταν δημοσιευτεί η επίσημη πρόβλεψη για άνεμο και ήλιο.",
+    best: (length, from, to, share) =>
+      `${length === 1 ? "Καλύτερη ώρα" : `Καλύτερες ${length} ώρες`}: ${from} έως ${to}, όταν ο άνεμος και ο ήλιος αναμένεται να φτάσουν περίπου το ${share} της ζήτησης.`,
+    worst: (from, to, share) => `Η λιγότερο πράσινη επιλογή είναι ${from} έως ${to}, με περίπου ${share}.`,
+    noWindow: "Δεν απομένουν αρκετές ώρες σήμερα. Οι αυριανές ώρες εμφανίζονται το βράδυ.",
+    why: {
+      title: { tomorrow: "Γιατί η αυριανή ημέρα είναι έτσι", today: "Γιατί η σημερινή ημέρα είναι έτσι" },
+      rows: ["Μέση θερμοκρασία", "Ελάχιστη και μέγιστη", "Αργία", "Μέση ζήτηση"],
+      normal: "Όχι",
+      range: (low, high) => `${low} έως ${high}`,
+      warmer: (d, colder) => `Αναμένεται ${d} ${colder ? "πιο κρύα" : "πιο ζεστή"} ημέρα από ό,τι μία εβδομάδα πριν`,
+      sameTemperature: "Η θερμοκρασία αναμένεται περίπου ίδια με μία εβδομάδα πριν",
+      effect: {
+        up: ". Αυτό συνήθως σημαίνει περισσότερη θέρμανση ή ψύξη και ανεβάζει τη ζήτηση.",
+        down: ". Αυτό συνήθως σημαίνει λιγότερη θέρμανση ή ψύξη και κατεβάζει τη ζήτηση.",
+        little: ". Αυτό αλλάζει ελάχιστα τη θέρμανση και την ψύξη.",
+      },
+      holiday: {
+        now: "Είναι αργία, και η ζήτηση είναι συνήθως χαμηλότερη όταν κλείνουν γραφεία και εργοστάσια.",
+        then: "Μία εβδομάδα πριν ήταν αργία, όταν η ζήτηση είναι συνήθως χαμηλότερη, οπότε μια άνοδος είναι φυσιολογική.",
+        both: "Και οι δύο ημέρες είναι αργίες, όταν η ζήτηση είναι συνήθως χαμηλότερη.",
+      },
+      change: (p) =>
+        Math.abs(p) <= NEAR
+          ? "Συνολικά περιμένουμε περίπου την ίδια ζήτηση με μία εβδομάδα πριν."
+          : `Συνολικά περιμένουμε ${Math.abs(p)}% ${p > 0 ? "μεγαλύτερη" : "μικρότερη"} ζήτηση από ό,τι μία εβδομάδα πριν.`,
+    },
     board: {
       head: ["", "Μέσο σφάλμα, MW", "Της ζήτησης"],
       rows: { ours: "Το μοντέλο μας", official: "Επίσημη πρόβλεψη", last_week: "Ίδια με την περασμένη εβδομάδα" },
@@ -247,6 +321,8 @@ export const TEXT: Record<Lang, Text> = {
       chartLabel: (model, error) =>
         `${model} και πραγματική ζήτηση σε μία ημέρα του 2025. Μέσο σφάλμα ${error} MW. Με το αριστερό και το δεξί βέλος διαβάζετε κάθε ώρα.`,
       error: (day, year) => `Μέσο σφάλμα αυτή την ημέρα: ${day} MW. Σε όλο το 2025: ${year} MW.`,
+      working: "Εργάσιμη ημέρα",
+      off: "Σαββατοκύριακο ή αργία",
     },
     error: "Δεν ήταν δυνατή η ανάγνωση των δεδομένων, οπότε δεν εμφανίζεται τίποτα. Δοκιμάστε ξανά αργότερα.",
   },

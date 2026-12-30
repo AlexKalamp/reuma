@@ -60,6 +60,9 @@ PAST DAYS   [ date picker ]  forecast vs official vs actual
 ```
 
 - **Greenest hours** means the 3-hour or longer window with the highest expected wind + solar share of demand. The label says "wind + solar", because hydro, imports and exports are not included.
+- **Best time to use power:** the visitor picks a number of hours and sees the run with the highest wind + solar share. It says greener, not cheaper. Hours that have begun are not offered. (Added 2026-12-30.)
+- **Why the day looks like this:** forecast temperature, holidays and average demand next to the same weekday a week earlier. It describes what differs and does not claim to split the forecast into causes. (Added 2026-12-30.)
+- **How weather drives demand,** on the Method page: one dot per day, up to the end of 2025. 2026 is added only after its final test. (Added 2026-12-30.)
 - The wind + solar share appears only after the official forecast for it is published. Until then the page says "available this evening".
 - Every chart has a text summary, and colours are not the only way to tell lines apart.
 - If the newest forecast is stale, a banner says so. The page never presents an old forecast as tomorrow's.

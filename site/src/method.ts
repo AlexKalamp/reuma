@@ -1,25 +1,16 @@
 import "./style.css";
 import backtest from "./backtest-2025.json";
 import { drawChart, type Line } from "./chart";
+import { drawScatter, type Dot } from "./scatter";
 import { TEXT, type Lang } from "./text";
+import { choices } from "./ui";
+import history from "./weather-demand.json";
 
 const text = TEXT[document.documentElement.lang as Lang];
 const names = ["ours", "official", "last_week"] as const;
 const $ = (id: string) => document.getElementById(id)!;
 const hour = (i: number) => `${String(i % 24).padStart(2, "0")}:00`;
 const hours = Array.from({ length: 24 }, (_, i) => hour(i));
-
-/** A row of buttons of which one is on. Without JavaScript they stay hidden. */
-function choices(box: HTMLElement, show: (name: string) => void): void {
-  const buttons = [...box.querySelectorAll<HTMLButtonElement>("[data-show]")];
-  box.querySelector<HTMLElement>(".choices")!.hidden = false;
-  const choose = (chosen: HTMLButtonElement) => {
-    for (const button of buttons) button.setAttribute("aria-pressed", String(button === chosen));
-    show(chosen.dataset.show!);
-  };
-  for (const button of buttons) button.onclick = () => choose(button);
-  choose(buttons.find((b) => b.getAttribute("aria-pressed") === "true") ?? buttons[0]!);
-}
 
 function legend(list: HTMLElement, items: { key: string; label: string }[]): void {
   list.replaceChildren(
@@ -60,6 +51,21 @@ for (const name of names) {
 }
 
 await document.fonts?.load("13px 'Commissioner Variable'");
+
+// How weather drives demand: one dot per day, coldest first
+const dots: Dot[] = (history.days as [string, number, number, number][])
+  .map(([date, x, y, off]) => ({ date, x, y, off: off === 1 }))
+  .sort((a, b) => a.x - b.x);
+choices($("weather"), (name) =>
+  drawScatter($("weather-chart"), dots.filter((d) => name === "all" || d.off === (name === "off")), {
+    label: $("weather-chart").dataset.label!,
+    number: text.number,
+    describe: (dot) => [
+      text.date(dot.date), `${text.number(dot.y)} MW`, text.degrees(dot.x),
+      dot.off ? text.method.off : text.method.working,
+    ],
+  }),
+);
 
 // One typical day, by model
 const day = backtest.typical_day;

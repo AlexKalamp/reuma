@@ -172,6 +172,20 @@ main > .stage { padding-block: 8px 40px; }
 .inputs .extra { background: var(--ink); }
 .board.inputs .num { width: 70px; }
 
+.best-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 130px; margin-top: 20px; border-bottom: 1px solid var(--soft); }
+.best-bars::before { content: ""; position: absolute; inset-inline: 0; bottom: var(--full); border-top: 1.5px dashed var(--soft); }
+.best-bars span { flex: 1; min-width: 0; border-radius: 3px 3px 0 0; background: var(--week); }
+.best-bars .on { background: var(--sun1); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.best-bars .past { opacity: 0.35; }
+.best-bars + .hours { margin: 6px 0 14px; }
+#best-text { font-weight: 600; }
+.versus { margin: 16px 0; }
+.versus th, .versus td { padding: 11px 16px 11px 0; vertical-align: top; }
+.versus tbody th { color: var(--soft); }
+.versus td:nth-child(2) { font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ours); flex: none; }
+.dot.off { width: 12px; height: 11px; border-radius: 0; background: var(--ink); clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 26%, 20% 86%, 80% 86%, 50% 26%); }
+
 .prose li { max-width: 66ch; margin-bottom: 8px; }
 .prose ul:not(.legend), .prose ol { padding-left: 22px; }
 footer { margin-top: 72px; padding: 20px 0 12px; border-top: 1px solid var(--rule); }
@@ -187,5 +201,5 @@ footer { margin-top: 72px; padding: 20px 0 12px; border-top: 1px solid var(--rul
   .board .num { width: 92px; }
 }
 @media (forced-colors: active) {
-  .bar, .cells span, .key, .track i { forced-color-adjust: none; }
+  .bar, .cells span, .key, .track i, .best-bars span, .dot { forced-color-adjust: none; }
 }

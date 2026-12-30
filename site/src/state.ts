@@ -66,3 +66,19 @@ export function defaultPast(index: Index, range: { min: string; max: string }): 
   const scored = Object.keys(index.days).filter((d) => index.days[d] === "scored").sort();
   return scored.at(-1) ?? range.max;
 }
+
+export interface Run { first: number; end: number; share: number }
+
+/** The runs of `length` hours, from hour `from` on, with the most and the least wind and sun. */
+export function greenRuns(share: number[], length: number, from = 0): { best: Run; worst: Run } | null {
+  const runs: Run[] = [];
+  for (let first = from; first + length <= share.length; first++) {
+    const hours = share.slice(first, first + length);
+    runs.push({ first, end: first + length, share: hours.reduce((a, b) => a + b, 0) / length });
+  }
+  if (!runs.length) return null;
+  return {
+    best: runs.reduce((a, b) => (b.share > a.share + 1e-9 ? b : a)),
+    worst: runs.reduce((a, b) => (b.share < a.share - 1e-9 ? b : a)),
+  };
+}

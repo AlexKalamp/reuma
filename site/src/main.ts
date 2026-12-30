@@ -2,9 +2,10 @@ import "./style.css";
 import { drawChart, lowest, type Line, type Spec } from "./chart";
 import { loadDay, loadIndex, type Day, type Index, type Totals } from "./data";
 import {
-  addDays, dayState, defaultPast, freshness, hourEnd, hourLabel, pastRange, peak,
+  addDays, dayState, greenRuns, defaultPast, freshness, hourEnd, hourLabel, pastRange, peak,
 } from "./state";
 import { TEXT, type Lang } from "./text";
+import { choices } from "./ui";
 
 const lang = document.documentElement.lang as Lang;
 const text = TEXT[lang];
@@ -75,7 +76,76 @@ function forecastLines(day: Day): Line[] {
   return lines;
 }
 
-function showForecast(day: Day, state: "tomorrow" | "today" | "overdue" | "old"): void {
+/** Which hours to run something in. Hours that have begun are not offered. */
+function bestTime(day: Day, now: Date): void {
+  const share = day.share!;
+  const next = day.time.findIndex((time) => new Date(time) >= now);
+  const from = next < 0 ? share.length : next;
+  const top = Math.max(100, ...share);
+  const bars = $("best-bars");
+  $("best").hidden = false;
+  choices($("best"), (name) => {
+    const length = Number(name);
+    const runs = greenRuns(share, length, from);
+    bars.replaceChildren();
+    bars.style.setProperty("--full", `${(100 / top) * 100}%`);
+    share.forEach((value, i) => {
+      const bar = add(bars, "span");
+      bar.style.height = `${(value / top) * 100}%`;
+      if (i < from) bar.className = "past";
+      else if (runs && i >= runs.best.first && i < runs.best.end) bar.className = "on";
+    });
+    const span = (run: { first: number; end: number }) =>
+      [hourLabel(day.time[run.first]!), hourEnd(day.time[run.end - 1]!)] as const;
+    $("best-text").textContent = runs
+      ? text.best(length, ...span(runs.best), text.percent(runs.best.share))
+      : text.noWindow;
+    $("best-worst").textContent = runs && runs.worst.first !== runs.best.first
+      ? text.worst(...span(runs.worst), text.percent(runs.worst.share))
+      : "";
+  });
+}
+
+function whyThisDay(day: Day, when: "tomorrow" | "today"): void {
+  const compare = day.week_earlier;
+  $("why").hidden = !compare;
+  if (!compare) return;
+  const { target, earlier } = compare;
+  $("why-title").textContent = text.why.title[when];
+  const gap = target.temperature.mean - earlier.temperature.mean;
+  const weather =
+    (Math.abs(gap) < 0.5
+      ? text.why.sameTemperature
+      : text.why.warmer(text.degrees(Math.abs(gap)), gap < 0)) + text.why.effect[compare.weather_effect];
+  const holiday = target.holiday ? (earlier.holiday ? "both" : "now") : earlier.holiday && "then";
+  const story = $("why-text");
+  story.replaceChildren();
+  add(story, "p", weather);
+  if (holiday) add(story, "p", text.why.holiday[holiday]);
+  add(story, "p", text.why.change(compare.change));
+
+  const table = $("why-table");
+  table.replaceChildren();
+  const head = add(add(table, "thead"), "tr");
+  add(head, "td");
+  for (const side of [target, earlier]) add(head, "th", text.date(side.date)).setAttribute("scope", "col");
+  const body = add(table, "tbody");
+  const cells = (side: typeof target) => [
+    text.degrees(side.temperature.mean),
+    text.why.range(text.degrees(side.temperature.min), text.degrees(side.temperature.max)),
+    side.holiday?.[lang] ?? text.why.normal,
+    `${text.number(side.mw)} MW`,
+  ];
+  const [now, then] = [cells(target), cells(earlier)];
+  text.why.rows.forEach((name, i) => {
+    const row = add(body, "tr");
+    add(row, "th", name).setAttribute("scope", "row");
+    add(row, "td", now[i]);
+    add(row, "td", then[i]);
+  });
+}
+
+function showForecast(day: Day, state: "tomorrow" | "today" | "overdue" | "old", now: Date): void {
   const labels = day.time.map(hourLabel);
   const top = peak(day.mw);
   $("headline").textContent =
@@ -111,6 +181,8 @@ function showForecast(day: Day, state: "tomorrow" | "today" | "overdue" | "old")
   numbers($("numbers"), day, lines);
   $("forecast").hidden = $("details").hidden = false;
 
+  if (state !== "old") whyThisDay(day, state === "tomorrow" ? "tomorrow" : "today");
+  if (day.share && state !== "old") bestTime(day, now);
   if (day.green) {
     const { first, end, share, day_share } = day.green;
     $("green-title").textContent = text.greenTitle(labels[first]!, hourEnd(day.time[end - 1]!));
@@ -233,7 +305,7 @@ export async function start(now = new Date()): Promise<void> {
     if (index.latest && state !== "none") {
       const day = await loadDay(index.latest);
       await document.fonts?.load("13px 'Commissioner Variable'");
-      showForecast(day, state);
+      showForecast(day, state, now);
     } else $("green").hidden = true;
     board(index);
     pastDays(index, now);
@@ -242,7 +314,7 @@ export async function start(now = new Date()): Promise<void> {
     const notice = $("notice");
     notice.textContent = text.error;
     notice.hidden = false;
-    for (const id of ["forecast", "details", "green", "scores", "look-back"]) $(id).hidden = true;
+    for (const id of ["forecast", "details", "why", "green", "scores", "look-back"]) $(id).hidden = true;
   }
 }
 
