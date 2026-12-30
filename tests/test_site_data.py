@@ -7,7 +7,13 @@ import pytest
 
 from reuma.days import ATHENS, day_hours
 from reuma.records import write_once
-from reuma.site_data import build, greenest_window, peak_against_week, verdict
+from reuma.site_data import (
+    against_week_earlier,
+    build,
+    greenest_window,
+    peak_against_week,
+    verdict,
+)
 
 NOW = pd.Timestamp("2027-02-10 20:00", tz=ATHENS)
 
@@ -88,7 +94,7 @@ def save_day(root, day, *, status="on time", ours=10.0, official=20.0, scored=Tr
 
 
 def test_empty_record_gives_an_empty_site(tmp_path):
-    build(tmp_path / "public", tmp_path / "out", NOW)
+    build(tmp_path / "public", tmp_path / "out", NOW, tmp_path / "history")
     index = json.loads((tmp_path / "out" / "index.json").read_text())
     assert index["latest"] is None
     assert index["days"] == {}
@@ -99,7 +105,7 @@ def test_index_and_day_files(tmp_path):
     root, out = tmp_path / "public", tmp_path / "out"
     save_day(root, date(2027, 2, 8))
     save_day(root, date(2027, 2, 11), status="late", scored=False)
-    build(root, out, NOW)
+    build(root, out, NOW, tmp_path / "history")
     index = json.loads((out / "index.json").read_text())
     assert index["latest"] == "2027-02-11"
     assert index["first"] == "2027-02-08"
@@ -122,7 +128,7 @@ def test_missing_official_and_wind_are_left_empty(tmp_path):
     save_day(root, date(2027, 2, 11), scored=False)
     (root / "official" / "2027-02-11.json").unlink()
     (root / "wind_solar" / "2027-02-11.json").unlink()
-    build(root, tmp_path / "out", NOW)
+    build(root, tmp_path / "out", NOW, tmp_path / "history")
     day = json.loads((tmp_path / "out" / "days" / "2027-02-11.json").read_text())
     assert day["official"] is None and day["share"] is None and day["green"] is None
 
@@ -130,7 +136,7 @@ def test_missing_official_and_wind_are_left_empty(tmp_path):
 def test_a_rehearsal_record_is_refused(tmp_path):
     write_once(tmp_path, "forecasts", date(2027, 2, 8), {"rehearsal": True, "status": "late"})
     with pytest.raises(ValueError, match="rehearsal"):
-        build(tmp_path, tmp_path / "out", NOW)
+        build(tmp_path, tmp_path / "out", NOW, tmp_path / "history")
 
 
 def test_scoreboard_matches_the_saved_scores(tmp_path):
@@ -138,7 +144,7 @@ def test_scoreboard_matches_the_saved_scores(tmp_path):
     for back in range(40):
         save_day(root, date(2027, 2, 8) - timedelta(days=back), ours=10.0 + back)
     save_day(root, date(2027, 2, 9), status="late", ours=9999.0)
-    build(root, tmp_path / "out", NOW)
+    build(root, tmp_path / "out", NOW, tmp_path / "history")
     board = json.loads((tmp_path / "out" / "index.json").read_text())["scoreboard"]
     assert board["all"]["days"] == 40
     assert board["all"]["ours"]["MAE"] == pytest.approx(10 + 39 / 2)
@@ -176,3 +182,54 @@ def test_peak_against_the_average_peak_of_the_last_seven_full_days():
         "inputs": {"demand_from": index[0].strftime("%Y-%m-%dT%H:%MZ"), "demand": demand.tolist()},
     }
     assert peak_against_week(record) == 5
+
+
+def week_record(target, temperature, mw=6000.0, earlier_mw=5000.0):
+    index = pd.date_range(
+        day_hours(target - timedelta(days=9))[0], day_hours(target - timedelta(days=1))[5], freq="h"
+    )
+    demand = pd.Series(1.0, index=index)
+    demand[day_hours(target - timedelta(days=7))] = earlier_mw
+    return {
+        "target": str(target),
+        "mw": [mw] * 24,
+        "inputs": {
+            "demand_from": index[0].strftime("%Y-%m-%dT%H:%MZ"),
+            "demand": demand.tolist(),
+            "weather": {"temperature_2m": [temperature] * 24},
+        },
+    }
+
+
+def weather_of(day, temperature):
+    return {day: pd.DataFrame({"temperature_2m": temperature}, index=day_hours(day))}
+
+
+def test_comparison_with_the_same_weekday_a_week_earlier():
+    target, earlier = date(2027, 1, 6), date(2026, 12, 30)
+    result = against_week_earlier(week_record(target, 5.0), weather_of(earlier, 9.0))
+    assert result["target"]["holiday"] == {"en": "Epiphany", "el": "Θεοφάνεια"}
+    assert result["earlier"]["holiday"] is None
+    assert result["earlier"]["date"] == "2026-12-30"
+    assert result["target"]["temperature"] == {"mean": 5.0, "min": 5.0, "max": 5.0}
+    assert (result["target"]["mw"], result["earlier"]["mw"], result["change"]) == (6000, 5000, 20)
+    assert result["weather_effect"] == "up"
+
+
+@pytest.mark.parametrize(
+    ("now", "then", "effect"),
+    [(9.0, 5.0, "down"), (35.0, 30.0, "up"), (28.0, 33.0, "down"), (18.0, 19.0, "little")],
+)
+def test_weather_effect_follows_heating_and_cooling_need(now, then, effect):
+    target = date(2027, 2, 10)
+    record = week_record(target, now)
+    weather = weather_of(target - timedelta(days=7), then)
+    assert against_week_earlier(record, weather)["weather_effect"] == effect
+
+
+def test_no_comparison_when_something_is_missing():
+    target = date(2027, 2, 10)
+    earlier = target - timedelta(days=7)
+    assert against_week_earlier(week_record(target, 9.0), {}) is None
+    gap = week_record(target, 9.0, earlier_mw=np.nan)
+    assert against_week_earlier(gap, weather_of(earlier, 9.0)) is None

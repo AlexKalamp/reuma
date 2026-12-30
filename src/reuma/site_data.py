@@ -7,23 +7,30 @@ Rehearsals live in another folder, and a rehearsal found among the real records 
 import json
 import shutil
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 
+import holidays
 import numpy as np
 import pandas as pd
 
 from reuma import records
 from reuma.days import ATHENS, day_hours
 from reuma.evaluate.significance import diebold_mariano
+from reuma.features import COOLING_ABOVE, HEATING_BELOW, is_holiday
+from reuma.history import read_weather
 from reuma.jobs import totals
 
 ENOUGH_DAYS = 30
 SIGNIFICANT = 0.05
 WINDOW = 3  # hours
+WEEK = timedelta(days=7)
+NOTICEABLE = 0.5  # degrees of heating or cooling need, averaged over the day
 
 
-def build(root: Path, out: Path, now: pd.Timestamp) -> None:
+def build(root: Path, out: Path, now: pd.Timestamp, history: Path) -> None:
     """Write index.json and one file per forecast day."""
+    weather = read_weather(history)
     today = now.tz_convert(ATHENS).date()
     saved = {
         kind: records.read_all(root, kind)
@@ -37,6 +44,7 @@ def build(root: Path, out: Path, now: pd.Timestamp) -> None:
         page = _day(
             forecast, *(saved[kind].get(day) for kind in ("official", "wind_solar", "scores"))
         )
+        page["week_earlier"] = against_week_earlier(forecast, weather)
         _write(out / "days" / f"{day}.json", page)
     _write(out / "index.json", _index(saved["forecasts"], saved["scores"], today))
 
@@ -130,12 +138,61 @@ def greenest_window(share: list[float]) -> tuple[int, int]:
     )
 
 
+def _recent_demand(forecast: dict) -> pd.Series:
+    """The demand the forecast was made from, as it was saved with it."""
+    values = forecast["inputs"]["demand"]
+    index = pd.date_range(forecast["inputs"]["demand_from"], periods=len(values), freq="h")
+    return pd.Series(values, index=index, dtype=float)
+
+
+@lru_cache
+def _holiday_names(year: int, language: str) -> dict[date, str]:
+    return dict(holidays.country_holidays("GR", years=year, language=language))
+
+
+def _holiday(day: date) -> dict[str, str] | None:
+    if not is_holiday(day):
+        return None
+    return {"en": _holiday_names(day.year, "en_US")[day], "el": _holiday_names(day.year, "el")[day]}
+
+
+def _need(temperature: pd.Series) -> float:
+    """Degrees of heating or cooling needed, averaged over the day."""
+    heating = (HEATING_BELOW - temperature).clip(lower=0)
+    return float((heating + (temperature - COOLING_ABOVE).clip(lower=0)).mean())
+
+
+def against_week_earlier(forecast: dict, weather: dict[date, pd.DataFrame]) -> dict | None:
+    """What differs from the same weekday a week earlier. Both temperatures are forecasts."""
+    target = date.fromisoformat(forecast["target"])
+    earlier = target - WEEK
+    saved = forecast["inputs"]["weather"].get("temperature_2m")
+    demand = _recent_demand(forecast).reindex(day_hours(earlier)).mean(skipna=False)
+    if not saved or earlier not in weather or np.isnan(demand):
+        return None
+    now, then = pd.Series(saved, dtype=float), weather[earlier]["temperature_2m"]
+    change = _need(now) - _need(then)
+    effect = "little" if abs(change) < NOTICEABLE else "up" if change > 0 else "down"
+    expected = float(np.mean(forecast["mw"]))
+
+    def side(day: date, temperature: pd.Series, mw: float) -> dict:
+        values = {
+            name: round(float(getattr(temperature, name)()), 1) for name in ("mean", "min", "max")
+        }
+        return {"date": str(day), "temperature": values, "holiday": _holiday(day), "mw": round(mw)}
+
+    return {
+        "target": side(target, now, expected),
+        "earlier": side(earlier, then, float(demand)),
+        "weather_effect": effect,
+        "change": round((expected / float(demand) - 1) * 100),
+    }
+
+
 def peak_against_week(forecast: dict) -> int | None:
     """Forecast peak against the average daily peak of the last 7 full days, in percent."""
     target = date.fromisoformat(forecast["target"])
-    values = forecast["inputs"]["demand"]
-    index = pd.date_range(forecast["inputs"]["demand_from"], periods=len(values), freq="h")
-    demand = pd.Series(values, index=index, dtype=float)
+    demand = _recent_demand(forecast)
     peaks = [demand.reindex(day_hours(target - timedelta(days=back))).max() for back in range(2, 9)]
     if np.isnan(peaks).any():
         return None

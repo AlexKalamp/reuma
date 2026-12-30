@@ -26,7 +26,8 @@ def main() -> None:
     )
     options = parser.parse_args()
     if options.command == "site":  # always from the public record
-        site_data.build(Path("data/public"), Path("site/public/data"), pd.Timestamp.now(tz="UTC"))
+        now = pd.Timestamp.now(tz="UTC")
+        site_data.build(Path("data/public"), Path("site/public/data"), now, Path("data/history"))
         return
     load_dotenv(".env")
     folders = jobs.Folders(
