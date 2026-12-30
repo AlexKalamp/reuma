@@ -24,7 +24,7 @@
 <body>
 <div class="wrap">
 <a class="skip" href="#content">Skip to content</a>
-<header class="top">
+<header class="top stage">
 <a class="brand" href="/reuma/"><svg class="mark" viewBox="6 6 56 55" aria-hidden="true"><path d="M12 55V12h19a13 13 0 0 1 0 26H12M29 38c10 0 9 17 19 17 4.5 0 6.5-3 9-7"/><circle cx="30" cy="25" r="5"/></svg>Reuma<span lang="el">ρεύμα</span></a>
 <nav>
 <a href="/reuma/" aria-current="page">Forecast</a>
@@ -34,23 +34,26 @@
 </nav>
 </header>
 <main id="content">
+<div class="stage">
 <p class="lead">A daily forecast of Greek electricity demand, scored in public against the official one.</p>
 <noscript><p class="note">This page needs JavaScript to draw the forecast.</p></noscript>
 <p class="note" id="notice" role="status">Loading the forecast</p>
 <div id="forecast" hidden>
 <h1 id="headline"></h1>
 <p class="compare" id="compare"></p>
-<div id="about"></div>
 <ul class="legend" id="legend"></ul>
 <div class="plot" id="chart"></div>
 <p class="small soft" id="scale"></p>
-<details><summary>Show the numbers</summary><div class="scroll"><table class="numbers" id="numbers"></table></div></details>
 </div>
-<section id="green"><h2 id="green-title">Greenest hours</h2><p id="green-body"></p></section>
-<section id="scores"><h2>How good are we?</h2><p>Every forecast is compared with what really happened. The average error says how many megawatts a forecast was wrong by in a typical hour, so lower is better.</p><p>“Same as last week” simply copies the demand of seven days earlier. Any useful forecast has to beat it.</p><div id="board"></div></section>
-<section id="look-back"><h2>Look back at a day</h2><p>Pick a day to compare what we predicted, what the official forecast predicted, and what really happened. The shaded area is our likely range: real demand should fall inside it about 8 times out of 10.</p>
+</div>
+<section class="split" id="details" hidden><h2>About this forecast</h2><div><div id="about"></div>
+<div class="mores"><details class="more"><summary>How to read the chart</summary><div class="inside"><p>The solid line is our forecast and the dashed line is the official one. The shaded area is our likely range: real demand should fall inside it about 8 times out of 10.</p><p>The row of boxes under the chart shows how much of each hour’s demand wind and solar could cover. The yellower the box, the greener the hour.</p></div></details><details class="more"><summary>How is this forecast made?</summary><div class="inside"><p>Two models look at the weather forecast, the calendar and recent demand, and we publish their average. <a href="/reuma/method/">See how it works</a>, with graphs.</p></div></details><details class="more"><summary>Why can it be wrong?</summary><div class="inside"><p>The weather can change after the forecast is made. Unusual days, such as a heatwave or a day between two holidays, have few examples to learn from. That is why we show a range and not only a line.</p></div></details>
+<details class="more"><summary>Show the numbers</summary><div class="inside scroll"><table class="numbers" id="numbers"></table></div></details></div></div></section>
+<section class="split" id="green"><h2 id="green-title">Greenest hours</h2><div><p id="green-body"></p></div></section>
+<section class="split" id="scores"><h2>How good are we?</h2><div><p>Every forecast is compared with what really happened. The average error says how many megawatts a forecast was wrong by in a typical hour, so lower is better.</p><p>“Same as last week” simply copies the demand of seven days earlier. Any useful forecast has to beat it.</p><div id="board"></div><div class="mores"><details class="more"><summary>How is the score worked out?</summary><div class="inside"><p>For every hour we take the gap between forecast and real demand, ignoring whether it was too high or too low, and average those gaps. “Of demand” is the same gap as a share of real demand in that hour.</p><p>All three forecasts are scored on the same hours, and only days saved before the deadline count.</p></div></details></div></div></section>
+<section class="split" id="look-back"><h2>Look back at a day</h2><div><p>Pick a day to compare what we predicted, what the official forecast predicted, and what really happened. The shaded area is our likely range: real demand should fall inside it about 8 times out of 10.</p>
 <div class="picker" id="picker" hidden><button id="before" type="button">Previous day</button><label for="day">Day</label><input id="day" type="date"><button id="after" type="button">Next day</button></div>
-<div id="past"></div></section>
+<div id="past"></div></div></section>
 </main>
 <footer class="small soft"><p>Electricity data: <a href="https://transparency.entsoe.eu">ENTSO-E Transparency Platform</a> and <a href="https://www.admie.gr">ADMIE</a>. Weather data by <a href="https://open-meteo.com">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, averaged over five cities. All times are Athens time.</p><p>A non-commercial student project. Not connected to ENTSO-E or ADMIE. No cookies and no tracking.</p></footer>
 </div>

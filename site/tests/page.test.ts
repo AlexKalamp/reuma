@@ -121,3 +121,26 @@ it("both languages have the same parts", () => {
   expect(ids("el/index.html")).toEqual(ids("index.html"));
   expect(ids("el/method/index.html")).toEqual(ids("method/index.html"));
 });
+
+describe("method page", () => {
+  it.each(["method/index.html", "el/method/index.html"])("explains with switches: %s", async (file) => {
+    const html = readFileSync(file, "utf8");
+    document.documentElement.lang = file.startsWith("el") ? "el" : "en";
+    document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+    vi.resetModules();
+    await import("../src/method");
+    const press = (name: string) => document.querySelector<HTMLElement>(`[data-show="${name}"]`)!.click();
+    const open = () => [...document.querySelectorAll<HTMLElement>(".panels > *")].filter((p) => !p.hidden).map((p) => p.id);
+    expect(open()).toEqual(["step-1"]);
+    press("step-3");
+    expect(open()).toEqual(["step-3"]);
+    expect(seen("model-error")).toMatch(/129.*158/);
+    press("ridge");
+    expect(seen("model-error")).toMatch(/151.*16[45]/);
+    const before = seen("bt-title");
+    press("hour");
+    expect(seen("bt-title")).not.toBe(before);
+    expect(document.querySelector('[data-input="weather"] .num')!.textContent).toBe("213");
+    expect(document.querySelectorAll('#results [aria-pressed="true"]').length).toBe(1);
+  });
+});

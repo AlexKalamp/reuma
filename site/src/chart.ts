@@ -26,6 +26,8 @@ export interface Spec {
   title(index: number): string;
   notes(index: number): string[];
   zero?: boolean;
+  min?: number;
+  max?: number;
 }
 
 export const STYLE = {
@@ -150,7 +152,8 @@ function create(box: HTMLElement, spec: Spec): Chart {
           },
         },
         y: {
-          min: lowest(spec),
+          min: spec.min ?? lowest(spec),
+          max: spec.max,
           border: { display: false },
           grid: { color: colour("--rule"), drawTicks: false },
           ticks: {

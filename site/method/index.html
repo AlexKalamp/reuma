@@ -24,7 +24,7 @@
 <body>
 <div class="wrap">
 <a class="skip" href="#content">Skip to content</a>
-<header class="top">
+<header class="top stage">
 <a class="brand" href="/reuma/"><svg class="mark" viewBox="6 6 56 55" aria-hidden="true"><path d="M12 55V12h19a13 13 0 0 1 0 26H12M29 38c10 0 9 17 19 17 4.5 0 6.5-3 9-7"/><circle cx="30" cy="25" r="5"/></svg>Reuma<span lang="el">ρεύμα</span></a>
 <nav>
 <a href="/reuma/">Forecast</a>
@@ -34,51 +34,49 @@
 </nav>
 </header>
 <main id="content" class="prose">
+<div class="stage">
 <h1>How the forecast works</h1>
 <p class="compare">Every morning a computer program estimates how much electricity Greece will use in each hour of the next day. The estimate is saved in public before the day begins, and later compared with reality.</p>
-<section><h2>Why forecast demand?</h2>
-<p>Electricity is hard to store in large amounts, so production has to match use at every moment. Power stations, imports and storage are planned a day ahead, and that plan starts with a demand forecast. The better the forecast, the less has to be corrected at the last minute.</p>
-<p>Greece already has an official forecast. This project asks how close a small, free and open model can get to it, and when it does better or worse.</p></section>
-<section><h2>What happens each day</h2>
-<ol>
-<li><strong>Morning.</strong> The program collects recent demand and a weather forecast, predicts tomorrow, and saves the result. The deadline is 11:00.</li>
-<li><strong>Afternoon.</strong> It saves a copy of the official demand forecast, so both can be compared fairly later.</li>
-<li><strong>Evening.</strong> It saves the official wind and solar forecast, and scores the day that ended two days earlier.</li>
-</ol>
-<p>All of this runs automatically on GitHub. Nobody adjusts the numbers by hand.</p></section>
-<section><h2>What the model looks at</h2>
-<ul>
-<li><strong>Weather.</strong> Forecast temperature, humidity, cloud and wind for Athens, Thessaloniki, Patras, Larissa and Heraklion, weighted by population. Hot days mean air conditioning, and cold days mean heating.</li>
-<li><strong>The calendar.</strong> Hour, weekday, season, public holidays and Orthodox Easter.</li>
-<li><strong>Recent demand.</strong> The past week, and this morning until 06:00.</li>
-</ul></section>
-<section><h2>Two models, averaged</h2>
-<p><strong>Ridge regression</strong> adds up the effect of each input, with a separate formula for each hour of the day. It is simple, and it can extend a pattern to conditions it has rarely seen.</p>
-<p><strong>LightGBM</strong> builds hundreds of small decision trees, each correcting the mistakes of those before it. It can find combinations that a simple formula misses.</p>
-<p>The published forecast is the plain average of the two. They make different mistakes, and some of those cancel out. If this morning’s demand is missing, a simpler version of the first model is used, and the page says so.</p>
-<p>The <strong>likely range</strong> comes from the model’s own errors at that hour over the previous 90 days. For the first live days, it borrows errors from the 2025 test described below.</p></section>
-<section><h2>Keeping it fair</h2>
-<ul>
-<li><strong>No information from the future.</strong> The model only sees what was available before the deadline: demand until 06:00, and a weather forecast started the day before. An automatic test checks this.</li>
-<li><strong>Saved forecasts never change.</strong> Every one is a file in a public repository, with its history. A check blocks edits.</li>
-<li><strong>Missed days stay missed.</strong> If the program fails, that day has no forecast, and the site shows it.</li>
-<li><strong>The same hours for everyone.</strong> Our model, the official forecast and “same as last week” are always scored on identical hours.</li>
-<li><strong>No early winner.</strong> We say one forecast is better only after 30 scored days, and only if a Diebold-Mariano test says the gap is unlikely to be luck.</li>
-</ul></section>
-<section><h2>Test on past data: 2025</h2>
+<div class="daily" id="daily">
+<h2>One day, from data to score</h2>
+<div class="clock" aria-hidden="true"><div class="track"><i data-step="step-0" style="left:0.00%;width:25.00%"></i><i data-step="step-1" style="left:30.33%;width:14.58%"></i><i data-step="step-2" style="left:59.92%;width:10.00%"></i><i data-step="step-3" style="left:81.75%;width:13.17%"></i><b style="left:45.83%"><span>11:00 deadline</span></b></div><div class="hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+<div class="choices steps" hidden><button type="button" data-show="step-0" aria-pressed="false"><span>Until 06:00</span> Demand so far</button><button type="button" data-show="step-1" aria-pressed="true"><span>Morning</span> Forecast</button><button type="button" data-show="step-2" aria-pressed="false"><span>Afternoon</span> Official copy</button><button type="button" data-show="step-3" aria-pressed="false"><span>Evening</span> Scores</button></div>
+<div class="panels" aria-live="polite"><p id="step-0"><strong>Until 06:00.</strong> The model may use the demand of the past week and of this morning, but only until 06:00. Anything later is off limits, even in tests on past data.</p><p id="step-1"><strong>Morning.</strong> The program collects recent demand and a weather forecast, predicts tomorrow and saves the result. It tries four times or more, so one failure does not cost a day. The deadline is 11:00.</p><p id="step-2"><strong>Afternoon.</strong> It saves a copy of the official demand forecast as it stands that day, so both can be compared fairly later.</p><p id="step-3"><strong>Evening.</strong> It saves the official wind and solar forecast, and scores the day that ended two days earlier.</p></div>
+<p class="small soft">All of this runs automatically. Nobody adjusts the numbers by hand.</p>
+</div>
+</div>
+<section class="split"><h2>Why forecast demand?</h2><div><p>Electricity is hard to store in large amounts, so production has to match use at every moment. Power stations, imports and storage are planned a day ahead, and that plan starts with a demand forecast. The better the forecast, the less has to be corrected at the last minute.</p><p>Greece already has an official forecast. This project asks how close a small, free and open model can get to it, and when it does better or worse.</p></div></section>
+<section class="split"><h2>What the model looks at</h2><div><p>To see what each input is worth, we took one away at a time and repeated the 2025 test. The longer the bar, the more the forecast was wrong.</p>
+<table class="board inputs" id="inputs"><tbody><tr data-input="all"><th scope="row">With everything</th><td class="bars"><div class="bar ours"></div><div class="bar extra"></div></td><td class="num big"></td></tr><tr data-input="morning"><th scope="row">Without this morning’s demand</th><td class="bars"><div class="bar ours"></div><div class="bar extra"></div></td><td class="num big"></td></tr><tr data-input="holidays"><th scope="row">Without holidays</th><td class="bars"><div class="bar ours"></div><div class="bar extra"></div></td><td class="num big"></td></tr><tr data-input="weather"><th scope="row">Without weather</th><td class="bars"><div class="bar ours"></div><div class="bar extra"></div></td><td class="num big"></td></tr></tbody></table>
+<p class="small soft">Average error in 2025, MW. The end of each bar is the error added by removing that input.</p>
+<div class="mores"><details class="more"><summary>Weather</summary><div class="inside"><p>Forecast temperature, humidity, cloud and wind for Athens, Thessaloniki, Patras, Larissa and Heraklion, weighted by population. Hot days mean air conditioning, and cold days mean heating.</p><p>It is always a forecast that started the day before, never the weather that really happened. Using real weather would be looking into the future.</p></div></details>
+<details class="more"><summary>The calendar</summary><div class="inside"><p>Hour, weekday, season, public holidays and Orthodox Easter. A holiday on a Wednesday looks more like a Sunday, and Easter moves every year, so the model is told about both.</p></div></details>
+<details class="more"><summary>Recent demand</summary><div class="inside"><p>The past week, and this morning until 06:00. If last night was higher than a week ago, tomorrow probably will be too.</p></div></details></div></div></section>
+<section class="split"><h2>Two models, averaged</h2><div><p>Two different models forecast the same day, and we publish the plain average. Choose one to compare it with what really happened.</p>
+<div id="models"><div class="choices" hidden><button type="button" data-show="blend" aria-pressed="true">Average</button><button type="button" data-show="ridge" aria-pressed="false">Ridge</button><button type="button" data-show="lightgbm" aria-pressed="false">LightGBM</button></div></div>
+<h3 id="model-title"></h3><ul class="legend" id="model-legend"></ul><div class="plot" id="model-chart"></div>
+<p id="model-error" aria-live="polite"></p><p class="small soft">This is the day of 2025 on which our error was closest to its median, so it is neither our best nor our worst.</p>
+<div class="mores"><details class="more"><summary>Ridge regression: a careful formula</summary><div class="inside"><p>It adds up the effect of each input, with a separate formula for each hour of the day. It is simple, and it can extend a pattern to conditions it has rarely seen.</p><p>“Ridge” means that large effects are held back. Without that, inputs that move together, such as today’s and yesterday’s temperature, could get extreme weights that cancel out in the past but fail tomorrow.</p></div></details>
+<details class="more"><summary>LightGBM: hundreds of small decisions</summary><div class="inside"><p>It builds hundreds of small decision trees, each correcting the mistakes of those before it. One might ask: is it a working day, and is it above 30 °C? It can find combinations that a simple formula misses.</p><p>Its weakness is that it cannot go far beyond what it has seen, so a record heatwave is hard for it.</p></div></details>
+<details class="more"><summary>Why the average beats both</summary><div class="inside"><p>They make different mistakes. When one is too high and the other too low, part of the error cancels out. We use equal weights because weights tuned on 2025 would have been chosen with the answers in view.</p></div></details>
+<details class="more"><summary>Where the likely range comes from</summary><div class="inside"><p>It comes from the model’s own errors at that hour over the previous 90 days, leaving out the most extreme tenth on each side. Real demand should fall inside it about 8 times out of 10. For the first live days, it borrows errors from the 2025 test.</p></div></details>
+<details class="more"><summary>What if this morning’s demand is missing?</summary><div class="inside"><p>A simpler version of the first model is used, one that does not need it. The page says so whenever that happens.</p></div></details></div></div></section>
+<section class="split"><h2>Keeping it fair</h2><div><p>A forecast is easy to flatter. These rules make that hard.</p>
+<div class="mores"><details class="more"><summary>No information from the future</summary><div class="inside"><p>The model only sees what was available before the deadline: demand until 06:00, and a weather forecast started the day before. An automatic test checks this.</p></div></details>
+<details class="more"><summary>Saved forecasts never change</summary><div class="inside"><p>Every one is a file in a public repository, with its history. A check blocks edits.</p></div></details>
+<details class="more"><summary>Missed days stay missed</summary><div class="inside"><p>If the program fails, that day has no forecast, and the site shows it.</p></div></details>
+<details class="more"><summary>The same hours for everyone</summary><div class="inside"><p>Our model, the official forecast and “same as last week” are always scored on identical hours.</p></div></details>
+<details class="more"><summary>No early winner</summary><div class="inside"><p>We say one forecast is better only after 30 scored days, and only if a Diebold-Mariano test says the gap is unlikely to be luck.</p><p>The test looks at the daily difference between the two errors. If it swings from side to side, the gap means little. If it stays on one side day after day, it means something.</p></div></details></div></div></section>
+<section class="split"><h2>Test on past data: 2025</h2><div>
 <p class="note">These are not live results. They come from replaying 2025 as if each day were new, and they never mix with the live scores.</p>
-<p style="margin-top:16px">Before going live, we replayed 2025 month by month. For each month the model learned only from earlier days. The official forecast came out ahead by 12 MW, a gap small enough to be luck.</p>
+<p>Before going live, we replayed 2025 month by month. For each month the model learned only from earlier days. The official forecast came out ahead by 12 MW, a gap small enough to be luck.</p>
 <table class="board"><thead><tr><th scope="col">All of 2025</th><th scope="col" class="num">Average error, MW</th><th scope="col" class="num">Of demand</th></tr></thead><tbody><tr id="bt-ours"><th scope="row">Our model</th><td class="num big mw"></td><td class="num pc"></td></tr><tr id="bt-official"><th scope="row">Official forecast</th><td class="num big mw"></td><td class="num pc"></td></tr><tr id="bt-last_week"><th scope="row">Same as last week</th><td class="num big mw"></td><td class="num pc"></td></tr></tbody></table>
-<h3>Average error by month, MW</h3><ul class="legend" id="bt-legend"></ul><div class="plot" id="bt-chart" data-label="Average error by month in 2025. Our model did better than the official forecast in May, June, September, October and November, and worse in the other months. Use the arrow keys to read each month."></div>
-<p>Our model did worst in January and February. Its data began in late March 2024, so it had not learned from those months before.</p>
-<p>We used 2025 to choose the model, which makes these numbers look slightly too good. The stricter test is 2026, which will be run once and published here.</p></section>
-<section><h2>What to keep in mind</h2>
-<ul>
-<li>The official figures are sometimes corrected later. In the 2025 test we could only use the corrected versions. Live, we save what was visible on the day.</li>
-<li>The “greenest hours” count wind and solar only. They leave out hydropower, imports and exports.</li>
-<li>The model has less than three years of data, so unusual weather is hard for it.</li>
-</ul>
-<p>The code, the data notes and every saved forecast are on <a href="https://github.com/AlexKalamp/reuma">GitHub</a>.</p></section>
+<div id="results"><div class="choices" hidden><button type="button" data-show="month" aria-pressed="true">By month</button><button type="button" data-show="hour" aria-pressed="false">By hour</button></div></div>
+<h3 id="bt-title" data-month="Average error by month, MW" data-hour="Average error by hour of the day, MW">Average error by month, MW</h3><ul class="legend" id="bt-legend"></ul><div class="plot" id="bt-chart" data-month="Average error by month in 2025. Our model did better than the official forecast in May, June, September, October and November, and worse in the other months. Use the arrow keys to read each month." data-hour="Average error by hour of the day in 2025. Our model did better than the official forecast from 00:00 to 06:00 and from 10:00 to 13:00, and worse in the other hours. Use the arrow keys to read each hour."></div>
+<div class="mores"><details class="more"><summary>Where does our model do worst?</summary><div class="inside"><p>In January and February. Its data began in late March 2024, so it had not learned from those months before. Through the day, it falls behind in the afternoon and evening.</p></div></details>
+<details class="more"><summary>Why is this not the final result?</summary><div class="inside"><p>We used 2025 to choose the model, which makes these numbers look slightly too good. The stricter test is 2026, which will be run once and published here.</p></div></details></div></div></section>
+<section class="split"><h2>What to keep in mind</h2><div><ul><li>The official figures are sometimes corrected later. In the 2025 test we could only use the corrected versions. Live, we save what was visible on the day.</li><li>The “greenest hours” count wind and solar only. They leave out hydropower, imports and exports.</li><li>The model has less than three years of data, so unusual weather is hard for it.</li></ul>
+<p>The code, the data notes and every saved forecast are on <a href="https://github.com/AlexKalamp/reuma">GitHub</a>.</p></div></section>
 </main>
 <footer class="small soft"><p>Electricity data: <a href="https://transparency.entsoe.eu">ENTSO-E Transparency Platform</a> and <a href="https://www.admie.gr">ADMIE</a>. Weather data by <a href="https://open-meteo.com">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, averaged over five cities. All times are Athens time.</p><p>A non-commercial student project. Not connected to ENTSO-E or ADMIE. No cookies and no tracking.</p></footer>
 </div>

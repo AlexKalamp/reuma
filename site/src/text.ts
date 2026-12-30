@@ -52,6 +52,11 @@ export interface Text {
     errors(ours: string, official: string | null, week: string): string;
     late: string;
   };
+  method: {
+    models: Record<"blend" | "ridge" | "lightgbm", string>;
+    chartLabel(model: string, error: string): string;
+    error(day: string, year: string): string;
+  };
   error: string;
   months: string[];
 }
@@ -155,6 +160,12 @@ export const TEXT: Record<Lang, Text> = {
         `Average error that day: ours ${ours} MW, ${official ? `official ${official} MW` : "official not saved"}, same as last week ${week} MW.`,
       late: "This forecast was saved late, so it does not count in the scores.",
     },
+    method: {
+      models: { blend: "Average of the two", ridge: "Ridge regression", lightgbm: "LightGBM" },
+      chartLabel: (model, error) =>
+        `${model} and actual demand on one day of 2025. Average error ${error} MW. Use the left and right arrow keys to read each hour.`,
+      error: (day, year) => `Average error on this day: ${day} MW. Over all of 2025: ${year} MW.`,
+    },
     error: "The forecast data could not be read, so nothing is shown. Please try again later.",
   },
   el: {
@@ -230,6 +241,12 @@ export const TEXT: Record<Lang, Text> = {
       errors: (ours, official, week) =>
         `Μέσο σφάλμα εκείνης της ημέρας: εμείς ${ours} MW, ${official ? `επίσημη ${official} MW` : "η επίσημη δεν αποθηκεύτηκε"}, ίδια με την περασμένη εβδομάδα ${week} MW.`,
       late: "Αυτή η πρόβλεψη αποθηκεύτηκε εκπρόθεσμα, οπότε δεν μετράει στη βαθμολογία.",
+    },
+    method: {
+      models: { blend: "Μέσος όρος των δύο", ridge: "Παλινδρόμηση ridge", lightgbm: "LightGBM" },
+      chartLabel: (model, error) =>
+        `${model} και πραγματική ζήτηση σε μία ημέρα του 2025. Μέσο σφάλμα ${error} MW. Με το αριστερό και το δεξί βέλος διαβάζετε κάθε ώρα.`,
+      error: (day, year) => `Μέσο σφάλμα αυτή την ημέρα: ${day} MW. Σε όλο το 2025: ${year} MW.`,
     },
     error: "Δεν ήταν δυνατή η ανάγνωση των δεδομένων, οπότε δεν εμφανίζεται τίποτα. Δοκιμάστε ξανά αργότερα.",
   },

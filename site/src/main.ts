@@ -109,7 +109,7 @@ function showForecast(day: Day, state: "tomorrow" | "today" | "overdue" | "old")
   drawChart($("chart"), spec);
   $("scale").textContent = text.scale(text.number(lowest(spec)));
   numbers($("numbers"), day, lines);
-  $("forecast").hidden = false;
+  $("forecast").hidden = $("details").hidden = false;
 
   if (day.green) {
     const { first, end, share, day_share } = day.green;
@@ -242,7 +242,7 @@ export async function start(now = new Date()): Promise<void> {
     const notice = $("notice");
     notice.textContent = text.error;
     notice.hidden = false;
-    for (const id of ["forecast", "green", "scores", "look-back"]) $(id).hidden = true;
+    for (const id of ["forecast", "details", "green", "scores", "look-back"]) $(id).hidden = true;
   }
 }
 

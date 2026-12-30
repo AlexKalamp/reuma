@@ -24,7 +24,7 @@
 <body>
 <div class="wrap">
 <a class="skip" href="#content">Μετάβαση στο περιεχόμενο</a>
-<header class="top">
+<header class="top stage">
 <a class="brand" href="/reuma/el/"><svg class="mark" viewBox="6 6 56 55" aria-hidden="true"><path d="M12 55V12h19a13 13 0 0 1 0 26H12M29 38c10 0 9 17 19 17 4.5 0 6.5-3 9-7"/><circle cx="30" cy="25" r="5"/></svg>Reuma<span lang="el">ρεύμα</span></a>
 <nav>
 <a href="/reuma/el/" aria-current="page">Πρόβλεψη</a>
@@ -34,23 +34,26 @@
 </nav>
 </header>
 <main id="content">
+<div class="stage">
 <p class="lead">Καθημερινή πρόβλεψη της ζήτησης ρεύματος στην Ελλάδα, σε δημόσια σύγκριση με την επίσημη.</p>
 <noscript><p class="note">Η σελίδα χρειάζεται JavaScript για να δείξει την πρόβλεψη.</p></noscript>
 <p class="note" id="notice" role="status">Φόρτωση πρόβλεψης</p>
 <div id="forecast" hidden>
 <h1 id="headline"></h1>
 <p class="compare" id="compare"></p>
-<div id="about"></div>
 <ul class="legend" id="legend"></ul>
 <div class="plot" id="chart"></div>
 <p class="small soft" id="scale"></p>
-<details><summary>Εμφάνιση των αριθμών</summary><div class="scroll"><table class="numbers" id="numbers"></table></div></details>
 </div>
-<section id="green"><h2 id="green-title">Οι πιο πράσινες ώρες</h2><p id="green-body"></p></section>
-<section id="scores"><h2>Πόσο καλά τα πάμε;</h2><p>Κάθε πρόβλεψη συγκρίνεται με αυτό που πραγματικά συνέβη. Το μέσο σφάλμα δείχνει πόσα μεγαβάτ έξω έπεσε μια πρόβλεψη σε μια τυπική ώρα, άρα το μικρότερο είναι καλύτερο.</p><p>Η «ίδια με την περασμένη εβδομάδα» απλώς αντιγράφει τη ζήτηση πριν από επτά ημέρες. Κάθε χρήσιμη πρόβλεψη πρέπει να είναι καλύτερη από αυτήν.</p><div id="board"></div></section>
-<section id="look-back"><h2>Δείτε μια προηγούμενη ημέρα</h2><p>Επιλέξτε ημέρα για να συγκρίνετε τι προβλέψαμε εμείς, τι προέβλεψε η επίσημη πρόβλεψη και τι πραγματικά συνέβη. Η σκιασμένη περιοχή είναι το πιθανό εύρος μας: η πραγματική ζήτηση πρέπει να πέφτει μέσα του περίπου 8 στις 10 φορές.</p>
+</div>
+<section class="split" id="details" hidden><h2>Σχετικά με αυτή την πρόβλεψη</h2><div><div id="about"></div>
+<div class="mores"><details class="more"><summary>Πώς διαβάζεται το γράφημα</summary><div class="inside"><p>Η συνεχής γραμμή είναι η πρόβλεψή μας και η διακεκομμένη η επίσημη. Η σκιασμένη περιοχή είναι το πιθανό εύρος μας: η πραγματική ζήτηση πρέπει να πέφτει μέσα του περίπου 8 στις 10 φορές.</p><p>Τα τετράγωνα κάτω από το γράφημα δείχνουν πόση από τη ζήτηση κάθε ώρας θα μπορούσαν να καλύψουν ο άνεμος και ο ήλιος. Όσο πιο κίτρινο το τετράγωνο, τόσο πιο πράσινη η ώρα.</p></div></details><details class="more"><summary>Πώς γίνεται αυτή η πρόβλεψη;</summary><div class="inside"><p>Δύο μοντέλα εξετάζουν την πρόγνωση του καιρού, το ημερολόγιο και την πρόσφατη ζήτηση, και δημοσιεύουμε τον μέσο όρο τους. <a href="/reuma/el/method/">Δείτε πώς λειτουργεί</a>, με γραφήματα.</p></div></details><details class="more"><summary>Γιατί μπορεί να πέσει έξω;</summary><div class="inside"><p>Ο καιρός μπορεί να αλλάξει αφού γίνει η πρόβλεψη. Ασυνήθιστες ημέρες, όπως ένας καύσωνας ή μια ημέρα ανάμεσα σε δύο αργίες, έχουν λίγα παραδείγματα από τα οποία να μάθει το μοντέλο. Γι’ αυτό δείχνουμε εύρος και όχι μόνο μια γραμμή.</p></div></details>
+<details class="more"><summary>Εμφάνιση των αριθμών</summary><div class="inside scroll"><table class="numbers" id="numbers"></table></div></details></div></div></section>
+<section class="split" id="green"><h2 id="green-title">Οι πιο πράσινες ώρες</h2><div><p id="green-body"></p></div></section>
+<section class="split" id="scores"><h2>Πόσο καλά τα πάμε;</h2><div><p>Κάθε πρόβλεψη συγκρίνεται με αυτό που πραγματικά συνέβη. Το μέσο σφάλμα δείχνει πόσα μεγαβάτ έξω έπεσε μια πρόβλεψη σε μια τυπική ώρα, άρα το μικρότερο είναι καλύτερο.</p><p>Η «ίδια με την περασμένη εβδομάδα» απλώς αντιγράφει τη ζήτηση πριν από επτά ημέρες. Κάθε χρήσιμη πρόβλεψη πρέπει να είναι καλύτερη από αυτήν.</p><div id="board"></div><div class="mores"><details class="more"><summary>Πώς υπολογίζεται η βαθμολογία;</summary><div class="inside"><p>Για κάθε ώρα παίρνουμε την απόσταση της πρόβλεψης από την πραγματική ζήτηση, χωρίς να μετράει αν ήταν πάνω ή κάτω, και βγάζουμε τον μέσο όρο. Το «της ζήτησης» είναι η ίδια απόσταση ως ποσοστό της πραγματικής ζήτησης εκείνης της ώρας.</p><p>Και οι τρεις προβλέψεις βαθμολογούνται στις ίδιες ώρες, και μετρούν μόνο οι ημέρες που αποθηκεύτηκαν πριν από την προθεσμία.</p></div></details></div></div></section>
+<section class="split" id="look-back"><h2>Δείτε μια προηγούμενη ημέρα</h2><div><p>Επιλέξτε ημέρα για να συγκρίνετε τι προβλέψαμε εμείς, τι προέβλεψε η επίσημη πρόβλεψη και τι πραγματικά συνέβη. Η σκιασμένη περιοχή είναι το πιθανό εύρος μας: η πραγματική ζήτηση πρέπει να πέφτει μέσα του περίπου 8 στις 10 φορές.</p>
 <div class="picker" id="picker" hidden><button id="before" type="button">Προηγούμενη</button><label for="day">Ημέρα</label><input id="day" type="date"><button id="after" type="button">Επόμενη</button></div>
-<div id="past"></div></section>
+<div id="past"></div></div></section>
 </main>
 <footer class="small soft"><p>Δεδομένα ηλεκτρισμού: <a href="https://transparency.entsoe.eu">ENTSO-E Transparency Platform</a> και <a href="https://www.admie.gr">ΑΔΜΗΕ</a>. Δεδομένα καιρού από το <a href="https://open-meteo.com">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, ως μέσος όρος πέντε πόλεων. Όλες οι ώρες είναι ώρα Αθήνας.</p><p>Μη εμπορική φοιτητική εργασία. Δεν συνδέεται με τον ENTSO-E ή τον ΑΔΜΗΕ. Χωρίς cookies και χωρίς παρακολούθηση.</p></footer>
 </div>
