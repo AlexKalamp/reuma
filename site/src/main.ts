@@ -315,6 +315,8 @@ export async function start(now = new Date()): Promise<void> {
     notice.textContent = text.error;
     notice.hidden = false;
     for (const id of ["forecast", "details", "why", "green", "scores", "look-back"]) $(id).hidden = true;
+  } finally {
+    $("content").classList.remove("loading");
   }
 }
 

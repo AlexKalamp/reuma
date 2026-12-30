@@ -122,6 +122,9 @@ main > .stage { padding-block: 8px 40px; }
   html { scroll-padding-top: 80px; }
 }
 
+/* Until the forecast is in place, so that it does not push visible text down. */
+.loading > section, .loading ~ footer { visibility: hidden; }
+
 .mores { margin-top: 28px; border-top: 1px solid var(--rule); }
 .more { border-bottom: 1px solid var(--rule); }
 .more summary {

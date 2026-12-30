@@ -105,6 +105,7 @@ describe("main page", () => {
       await open("index.html", i, d, EVENING);
       expect(seen("notice")).toContain("could not be read");
       expect(seen("headline") + seen("board") + seen("past")).toBe("");
+      expect(document.querySelector(".loading")).toBeNull();
     }
   });
   it("explains the day against a week earlier", async () => {
