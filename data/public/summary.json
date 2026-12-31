@@ -1,0 +1,15 @@
+{
+ "updated": "2026-12-31",
+ "first_day": "2027-01-01",
+ "forecasts": 1,
+ "missed": [],
+ "late": 0,
+ "fallback": 0,
+ "without_official": 0,
+ "last_30_days": {
+  "days": 0
+ },
+ "all": {
+  "days": 0
+ }
+}
