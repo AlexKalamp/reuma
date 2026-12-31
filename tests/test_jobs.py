@@ -243,6 +243,39 @@ def test_missing_official_snapshot_is_not_filled_in_later(setup):
     assert summary["without_official"] == 1
 
 
+def test_a_day_with_an_early_official_copy_is_scored_but_left_out_of_the_averages(setup):
+    folders, sources = setup
+    jobs.forecast(folders, sources, lambda: MORNING)
+    jobs.snapshot(folders, sources, lambda: MORNING + pd.Timedelta(hours=7))
+    path = folders.public / "official" / f"{TARGET}.json"
+    copy = json.loads(path.read_text())
+    copy["fetched"] = "2027-06-13T22:28:19Z"  # 01:28 Athens on the day before
+    path.write_text(json.dumps(copy))
+    score_later(folders, sources)
+    record = read_all(folders.public, "scores")[TARGET]
+    assert record["official_early"] is True
+    assert record["scores"]["official"] is None
+    assert record["official"] == copy["mw"]  # still shown, only not compared
+    assert record["scores"]["ours"]["hours"] == 24
+    summary = json.loads((folders.public / "summary.json").read_text())
+    assert summary["all"]["days"] == 0
+    assert summary["without_official"] == 1
+
+
+@pytest.mark.parametrize(
+    ("kind", "fetched", "early"),
+    [
+        ("official", "2027-06-14T07:59:59Z", True),  # 10:59:59 Athens
+        ("official", "2027-06-14T08:00:00Z", False),
+        ("wind_solar", "2027-06-14T15:59:59Z", True),
+        ("wind_solar", "2027-06-14T16:00:00Z", False),
+        ("official", "2027-06-13T12:00:00Z", True),  # afternoon, but two days before
+    ],
+)
+def test_which_copies_are_early(kind, fetched, early):
+    assert jobs.saved_early(kind, {"target": str(TARGET), "fetched": fetched}) is early
+
+
 def test_late_days_are_left_out_of_the_headline(setup):
     folders, sources = setup
     jobs.forecast(folders, sources, lambda: pd.Timestamp("2027-06-14 12:00", tz=ATHENS))

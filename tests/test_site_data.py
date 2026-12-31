@@ -22,8 +22,14 @@ def stamps(day):
     return [t.strftime("%Y-%m-%dT%H:%MZ") for t in day_hours(day)]
 
 
-def save_day(root, day, *, status="on time", ours=10.0, official=20.0, scored=True, noise=0.0):
+def save_day(
+    root, day, *, status="on time", ours=10.0, official=20.0, scored=True, noise=0.0, fetched=20
+):
     hours = stamps(day)
+    fetched = pd.Timestamp(day - timedelta(days=1)).tz_localize(ATHENS) + pd.Timedelta(
+        hours=fetched
+    )
+    fetched = fetched.tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
     n = len(hours)
     first = day_hours(day - timedelta(days=9))[0]
     known = pd.date_range(first, day_hours(day - timedelta(days=1))[6], freq="h")
@@ -57,7 +63,7 @@ def save_day(root, day, *, status="on time", ours=10.0, official=20.0, scored=Tr
         root,
         "official",
         day,
-        {"target": str(day), "fetched": "x", "time": hours, "mw": [5020.0] * n},
+        {"target": str(day), "fetched": fetched, "time": hours, "mw": [5020.0] * n},
     )
     write_once(
         root,
@@ -65,7 +71,7 @@ def save_day(root, day, *, status="on time", ours=10.0, official=20.0, scored=Tr
         day,
         {
             "target": str(day),
-            "fetched": "x",
+            "fetched": fetched,
             "rehearsal": False,
             "time": hours,
             "solar": [1000.0] * n,
@@ -113,7 +119,13 @@ def test_index_and_day_files(tmp_path):
     assert index["days"]["2027-02-09"] == "missed"
     assert index["days"]["2027-02-10"] == "missed"
     assert index["days"]["2027-02-11"] == "forecast"
-    assert index["counts"] == {"scored": 1, "missed": 2, "late": 1, "fallback": 0}
+    assert index["counts"] == {
+        "scored": 1,
+        "missed": 2,
+        "late": 1,
+        "fallback": 0,
+        "no_official": 0,
+    }
     day = json.loads((out / "days" / "2027-02-08.json").read_text())
     assert day["actual"] == [5010.0] * 24
     assert day["share"] == [30.0] * 24
@@ -131,6 +143,23 @@ def test_missing_official_and_wind_are_left_empty(tmp_path):
     build(root, tmp_path / "out", NOW, tmp_path / "history")
     day = json.loads((tmp_path / "out" / "days" / "2027-02-11.json").read_text())
     assert day["official"] is None and day["share"] is None and day["green"] is None
+
+
+def test_an_early_official_copy_is_marked(tmp_path):
+    root, out = tmp_path / "public", tmp_path / "out"
+    save_day(root, date(2027, 2, 7), fetched=1)
+    path = root / "scores" / "2027-02-07.json"
+    record = json.loads(path.read_text())
+    record["scores"]["official"] = None  # as score_days saves it
+    path.write_text(json.dumps(record))
+    save_day(root, date(2027, 2, 8))
+    build(root, out, NOW, tmp_path / "history")
+    early = json.loads((out / "days" / "2027-02-07.json").read_text())
+    assert early["official_early"] is True and early["official"] == [5020.0] * 24
+    assert json.loads((out / "days" / "2027-02-08.json").read_text())["official_early"] is False
+    index = json.loads((out / "index.json").read_text())
+    assert index["scoreboard"]["all"]["days"] == 1
+    assert index["counts"]["no_official"] == 1
 
 
 def test_a_rehearsal_record_is_refused(tmp_path):

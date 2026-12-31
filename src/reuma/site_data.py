@@ -19,7 +19,7 @@ from reuma.days import ATHENS, day_hours
 from reuma.evaluate.significance import diebold_mariano
 from reuma.features import COOLING_ABOVE, HEATING_BELOW, is_holiday
 from reuma.history import read_weather
-from reuma.jobs import totals
+from reuma.jobs import saved_early, totals
 
 ENOUGH_DAYS = 30
 SIGNIFICANT = 0.05
@@ -83,6 +83,9 @@ def _index(forecasts: dict, scores: dict, today: date) -> dict:
             "missed": states.count("missed"),
             "late": sum(r["status"] == "late" for r in forecasts.values()),
             "fallback": sum(r["model"] == "fallback" for r in forecasts.values()),
+            "no_official": sum(
+                r["status"] == "on time" and not r["scores"]["official"] for r in scores.values()
+            ),
         },
         "scoreboard": {
             "last_30_days": totals(recent),
@@ -121,6 +124,7 @@ def _day(forecast: dict, official: dict | None, wind_solar: dict | None, score: 
     return {key: forecast[key] for key in keep} | {
         "against_week": peak_against_week(forecast),
         "official": official["mw"] if official else None,
+        "official_early": bool(official) and saved_early("official", official),
         "share": share,
         "green": green,
         "actual": score["actual"] if score else None,

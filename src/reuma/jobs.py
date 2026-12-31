@@ -212,6 +212,13 @@ def _save_official(folders: Folders, clock: Clock, kind: str, fetch: Callable) -
     return f"{target}: saved {kind}"
 
 
+def saved_early(kind: str, record: dict) -> bool:
+    """Was this official copy saved before its deadline? Then comparing with it is not fair."""
+    day_before = pd.Timestamp(record["target"]) - pd.Timedelta(days=1)
+    due = (day_before + pd.Timedelta(hours=OFFICIAL_FROM[kind])).tz_localize(ATHENS)
+    return bool(pd.Timestamp(record["fetched"]) < due)
+
+
 def score_days(folders: Folders, sources, clock: Clock) -> str:
     """Score every finished day that has a forecast and no score yet."""
     if folders.rehearsal:
@@ -250,7 +257,8 @@ def _score_record(
         index=hours,
         dtype=float,
     )
-    names = ["ours", "last_week"] + (["official"] if official else [])
+    early = bool(official) and saved_early("official", official)
+    names = ["ours", "last_week"] + (["official"] if official and not early else [])
     common = table.dropna(subset=["actual", *names])  # every forecast on the same hours
     if common.empty:
         raise InputGap(f"{target}: demand a week earlier is missing")
@@ -261,6 +269,7 @@ def _score_record(
         "status": saved["status"],
         "model": saved["model"],
         "version": saved["version"],
+        "official_early": early,
         "scores": {"ours": results["ours"], "official": results.get("official")}
         | {"last_week": results["last_week"]},
         "time": [_stamp(t) for t in hours],

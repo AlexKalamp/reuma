@@ -25,6 +25,7 @@ export interface Text {
   intro(date: string): string;
   official(mw: string, hour: string): string;
   noOfficial: string;
+  officialEarly: string;
   saved(moment: string, onTime: boolean): string;
   fallback: string;
   notice: Record<Freshness, string>;
@@ -55,7 +56,7 @@ export interface Text {
     none: string;
     early(days: number): string;
     verdict: Record<Exclude<Verdict, "too early">, [string, string]>;
-    counts(c: { scored: number; missed: number; late: number; fallback: number }): string;
+    counts(c: { scored: number; missed: number; late: number; fallback: number; no_official: number }): string;
     recent: string;
     all: string;
   };
@@ -64,7 +65,7 @@ export interface Text {
     missed: [string, string];
     unknown: string;
     waiting: string;
-    errors(ours: string, official: string | null, week: string): string;
+    errors(ours: string, official: string | null, week: string, early: boolean): string;
     late: string;
   };
   method: {
@@ -131,6 +132,8 @@ export const TEXT: Record<Lang, Text> = {
     official: (mw, hour) =>
       `The official forecast, published by the grid operator, expects a peak of ${mw}${NB}MW around ${hour}.`,
     noOfficial: "The official forecast is added in the afternoon.",
+    officialEarly:
+      "This copy of the official forecast was saved too early, before its final version. Comparing with it would not be fair, so this day is left out of the average scores.",
     saved: (moment, onTime) =>
       onTime
         ? `Our forecast was saved on ${moment}, before the 11:00 deadline. It cannot be changed any more.`
@@ -184,7 +187,7 @@ export const TEXT: Record<Lang, Text> = {
     board: {
       head: ["", "Average error, MW", "Of demand"],
       rows: { ours: "Our model", official: "Official forecast", last_week: "Same as last week" },
-      none: "No day has been scored yet. Each day is scored two days later, once real demand is known. The first score is expected on 3 January 2027.",
+      none: "There are no average scores yet. Each day is scored two days later, once real demand is known. 1 January 2027 is left out, because we saved the official forecast for it too early. The first day that counts is 2 January, and its score is expected on 4 January.",
       early: (days) =>
         `Too early to tell. ${days} ${days === 1 ? "day has" : "days have"} been scored so far. We wait for 30 before saying who is better, because a few lucky days prove nothing.`,
       verdict: {
@@ -193,7 +196,7 @@ export const TEXT: Record<Lang, Text> = {
         official: ["The official forecast is ahead.", "The gap is larger than luck would easily explain."],
       },
       counts: (c) =>
-        `Since the start: ${c.scored} days scored, ${c.missed} missed, ${c.late} late, ${c.fallback} made with the backup model. Only forecasts saved on time count in the table.`,
+        `Since the start: ${c.scored} days scored, ${c.missed} missed, ${c.late} late, ${c.fallback} made with the backup model. Only forecasts saved on time count in the table.${c.no_official ? ` Days left out because the official forecast was missing or saved too early: ${c.no_official}.` : ""}`,
       recent: "Last 30 days",
       all: "All days",
     },
@@ -202,8 +205,8 @@ export const TEXT: Record<Lang, Text> = {
       missed: ["No forecast was saved for this day", "Missed days stay missed. We never fill them in afterwards, because then it would not be a forecast."],
       unknown: "There is no information for this day yet.",
       waiting: "This day has not been scored yet. Actual demand is added two days later.",
-      errors: (ours, official, week) =>
-        `Average error that day: ours ${ours} MW, ${official ? `official ${official} MW` : "official not saved"}, same as last week ${week} MW.`,
+      errors: (ours, official, week, early) =>
+        `Average error that day: ours ${ours} MW, ${official ? `official ${official} MW` : early ? "official not compared" : "official not saved"}, same as last week ${week} MW.`,
       late: "This forecast was saved late, so it does not count in the scores.",
     },
     method: {
@@ -241,6 +244,8 @@ export const TEXT: Record<Lang, Text> = {
     official: (mw, hour) =>
       `Η επίσημη πρόβλεψη, που δημοσιεύει ο διαχειριστής του συστήματος, περιμένει αιχμή ${mw}${NB}MW γύρω στις ${hour}.`,
     noOfficial: "Η επίσημη πρόβλεψη προστίθεται το απόγευμα.",
+    officialEarly:
+      "Αυτό το αντίγραφο της επίσημης πρόβλεψης αποθηκεύτηκε πολύ νωρίς, πριν από την τελική της έκδοση. Η σύγκριση δεν θα ήταν δίκαιη, οπότε η ημέρα δεν μετράει στους μέσους όρους.",
     saved: (moment, onTime) =>
       onTime
         ? `Η πρόβλεψή μας αποθηκεύτηκε στις ${moment}, πριν από την προθεσμία των 11:00. Δεν μπορεί πλέον να αλλάξει.`
@@ -294,7 +299,7 @@ export const TEXT: Record<Lang, Text> = {
     board: {
       head: ["", "Μέσο σφάλμα, MW", "Της ζήτησης"],
       rows: { ours: "Το μοντέλο μας", official: "Επίσημη πρόβλεψη", last_week: "Ίδια με την περασμένη εβδομάδα" },
-      none: "Δεν έχει βαθμολογηθεί ακόμη καμία ημέρα. Κάθε ημέρα βαθμολογείται δύο ημέρες αργότερα, όταν είναι γνωστή η πραγματική ζήτηση. Η πρώτη βαθμολογία αναμένεται στις 3 Ιανουαρίου 2027.",
+      none: "Δεν υπάρχουν ακόμη μέσοι όροι. Κάθε ημέρα βαθμολογείται δύο ημέρες αργότερα, όταν είναι γνωστή η πραγματική ζήτηση. Η 1η Ιανουαρίου 2027 δεν μετράει, γιατί αποθηκεύσαμε πολύ νωρίς την επίσημη πρόβλεψη για εκείνη την ημέρα. Η πρώτη ημέρα που μετράει είναι η 2α Ιανουαρίου και η βαθμολογία της αναμένεται στις 4 Ιανουαρίου.",
       early: (days) =>
         `Είναι νωρίς για συμπεράσματα. ${days === 1 ? "Έχει βαθμολογηθεί 1 ημέρα" : `Έχουν βαθμολογηθεί ${days} ημέρες`} έως τώρα. Περιμένουμε τις 30 πριν πούμε ποιος είναι καλύτερος, γιατί λίγες τυχερές ημέρες δεν αποδεικνύουν τίποτα.`,
       verdict: {
@@ -303,7 +308,7 @@ export const TEXT: Record<Lang, Text> = {
         official: ["Η επίσημη πρόβλεψη προηγείται.", "Η διαφορά είναι μεγαλύτερη από όση θα εξηγούσε εύκολα η τύχη."],
       },
       counts: (c) =>
-        `Από την αρχή: βαθμολογημένες ημέρες ${c.scored}, χαμένες ${c.missed}, εκπρόθεσμες ${c.late}, με εφεδρικό μοντέλο ${c.fallback}. Στον πίνακα μετρούν μόνο όσες προβλέψεις αποθηκεύτηκαν εγκαίρως.`,
+        `Από την αρχή: βαθμολογημένες ημέρες ${c.scored}, χαμένες ${c.missed}, εκπρόθεσμες ${c.late}, με εφεδρικό μοντέλο ${c.fallback}. Στον πίνακα μετρούν μόνο όσες προβλέψεις αποθηκεύτηκαν εγκαίρως.${c.no_official ? ` Ημέρες που δεν μετρούν επειδή η επίσημη πρόβλεψη έλειπε ή αποθηκεύτηκε πολύ νωρίς: ${c.no_official}.` : ""}`,
       recent: "Τελευταίες 30 ημέρες",
       all: "Όλες οι ημέρες",
     },
@@ -312,8 +317,8 @@ export const TEXT: Record<Lang, Text> = {
       missed: ["Δεν αποθηκεύτηκε πρόβλεψη για αυτή την ημέρα", "Οι χαμένες ημέρες μένουν χαμένες. Δεν τις συμπληρώνουμε ποτέ εκ των υστέρων, γιατί τότε δεν θα ήταν πρόβλεψη."],
       unknown: "Δεν υπάρχουν ακόμη στοιχεία για αυτή την ημέρα.",
       waiting: "Αυτή η ημέρα δεν έχει βαθμολογηθεί ακόμη. Η πραγματική ζήτηση προστίθεται δύο ημέρες αργότερα.",
-      errors: (ours, official, week) =>
-        `Μέσο σφάλμα εκείνης της ημέρας: εμείς ${ours} MW, ${official ? `επίσημη ${official} MW` : "η επίσημη δεν αποθηκεύτηκε"}, ίδια με την περασμένη εβδομάδα ${week} MW.`,
+      errors: (ours, official, week, early) =>
+        `Μέσο σφάλμα εκείνης της ημέρας: εμείς ${ours} MW, ${official ? `επίσημη ${official} MW` : early ? "η επίσημη δεν συγκρίθηκε" : "η επίσημη δεν αποθηκεύτηκε"}, ίδια με την περασμένη εβδομάδα ${week} MW.`,
       late: "Αυτή η πρόβλεψη αποθηκεύτηκε εκπρόθεσμα, οπότε δεν μετράει στη βαθμολογία.",
     },
     method: {

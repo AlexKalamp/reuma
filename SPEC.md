@@ -134,6 +134,7 @@ GitHub Actions (public repo)
 **Scheduling**
 - Scheduled GitHub jobs can start late or be skipped, sometimes by hours on new repositories. Schedule the morning job at 07:17, 08:17, 09:17 and 10:17 Athens time. The first success saves the forecast, and later runs see it and exit.
 - A forecast saved after 11:00 Athens but before the target day starts is marked **late**. It is shown, but left out of headline scores.
+- A day whose official forecast was saved before 11:00 Athens is scored without the official forecast and left out of the averages, because an early version is often revised. This applies to 1 January 2027. (Decided on 2026-12-31, before any score was known.)
 - A forecast that does not exist when the target day starts is **missed**, permanently.
 - A free Cloudflare Worker (`timer/worker.mjs`) also starts each job at a later minute, in case GitHub's schedule is late or skipped. Whichever run comes first saves the record. (Added 2026-12-28, before launch, because a missed day cannot be recovered.)
 - GitHub disables scheduled workflows after 60 days without repository activity. Daily data commits should prevent this, but alert on failure anyway.

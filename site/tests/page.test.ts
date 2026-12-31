@@ -12,7 +12,7 @@ const score = (MAE: number) => ({ MAE, MAPE: 2.5, bias: 0 });
 const day = (change = {}) => ({
   target: "2027-01-06", created: "2027-01-05T05:20:00Z", status: "on time", model: "blend",
   version: "v1/2027-01", time: hours, mw: [...flat(5000).slice(1), 7306], low: flat(4900),
-  high: flat(7400), against_week: 4, official: flat(5100), share: flat(20),
+  high: flat(7400), against_week: 4, official: flat(5100), official_early: false, share: flat(20),
   green: { first: 11, end: 14, share: 112, day_share: 42 }, actual: null, scores: null,
   week_earlier: {
     target: { date: "2027-01-06", temperature: { mean: 5, min: 2, max: 9 }, holiday: { en: "Epiphany", el: "Θεοφάνεια" }, mw: 6000 },
@@ -27,7 +27,7 @@ const index = (change = {}) => ({
     "2027-01-01": "scored", "2027-01-02": "scored", "2027-01-03": "forecast",
     "2027-01-04": "missed", "2027-01-05": "forecast", "2027-01-06": "forecast",
   },
-  counts: { scored: 2, missed: 1, late: 0, fallback: 0 },
+  counts: { scored: 2, missed: 1, late: 0, fallback: 0, no_official: 0 },
   scoreboard: {
     last_30_days: { days: 2, ours: score(150), official: score(140), last_week: score(400) },
     all: { days: 2, ours: score(150), official: score(140), last_week: score(400) },
@@ -79,7 +79,7 @@ describe("main page", () => {
     await open("index.html", { updated: "2026-12-29", first: null, latest: null, days: {} }, null, "2026-12-29T10:00Z");
     expect(seen("notice")).toContain("31 December 2026");
     expect(seen("headline")).toBe("");
-    expect(seen("board")).toContain("No day has been scored yet");
+    expect(seen("board")).toContain("There are no average scores yet");
     expect(seen("past")).toContain("Nothing to look back at yet");
   });
   it("says when the official and wind forecasts are still to come", async () => {
@@ -135,6 +135,19 @@ describe("main page", () => {
     const won = index({ scoreboard: { ...index().scoreboard, verdict: "official" } });
     await open("index.html", won, day(), EVENING);
     expect(seen("board")).toContain("The official forecast is ahead.");
+  });
+  it.each([
+    ["index.html", "saved too early", "official not compared", "saved too early: 1"],
+    ["el/index.html", "αποθηκεύτηκε πολύ νωρίς", "η επίσημη δεν συγκρίθηκε", "πολύ νωρίς: 1"],
+  ])("explains a day left out because of an early official copy: %s", async (file, note, error, count) => {
+    const early = day({ official_early: true, scores: { ours: score(1), official: null, last_week: score(3) } });
+    await open(file, index({ counts: { ...index().counts, no_official: 1 } }), early, EVENING);
+    expect(seen("about")).toContain(note);
+    expect(seen("past")).toContain(note);
+    expect(seen("past")).toContain(error);
+    expect(seen("board")).toContain(count);
+    await open(file, index(), day(), EVENING);
+    expect(seen("about")).not.toContain(note);
   });
   it("shows a missed day as missed", async () => {
     await open("index.html", index(), day({ scores: { ours: score(1), official: null, last_week: score(3) } }), EVENING);

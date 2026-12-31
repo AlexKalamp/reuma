@@ -163,6 +163,7 @@ function showForecast(day: Day, state: "tomorrow" | "today" | "overdue" | "old",
   if (day.official) {
     const o = peak(day.official);
     add(about, "p", text.official(text.number(day.official[o]!), labels[o]!));
+    if (day.official_early) add(about, "p", text.officialEarly);
   } else add(about, "p", text.noOfficial);
   add(about, "p", text.saved(text.moment(day.created), day.status === "on time"));
   if (day.model === "fallback") add(about, "p", text.fallback);
@@ -288,9 +289,10 @@ function pastDay(box: HTMLElement, day: Day): void {
   add(
     box, "p",
     day.scores
-      ? text.past.errors(mae(day.scores.ours), day.scores.official && mae(day.scores.official), mae(day.scores.last_week))
+      ? text.past.errors(mae(day.scores.ours), day.scores.official && mae(day.scores.official), mae(day.scores.last_week), day.official_early)
       : text.past.waiting,
   );
+  if (day.official_early) add(box, "p", text.officialEarly);
   if (day.status === "late") add(box, "p", text.past.late);
   if (day.model === "fallback") add(box, "p", text.fallback);
 }

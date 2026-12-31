@@ -10,7 +10,7 @@ export interface Index {
   first: string | null;
   latest: string | null;
   days: Record<string, DayStatus>;
-  counts?: { scored: number; missed: number; late: number; fallback: number };
+  counts?: { scored: number; missed: number; late: number; fallback: number; no_official: number };
   scoreboard?: { last_30_days: Totals; all: Totals; verdict: Verdict };
 }
 
@@ -25,6 +25,7 @@ export interface Day {
   high: number[];
   against_week: number | null;
   official: number[] | null;
+  official_early: boolean; // saved before its deadline, so shown but not compared
   share: number[] | null;
   green: { first: number; end: number; share: number; day_share: number } | null;
   actual: number[] | null;

@@ -25,7 +25,7 @@ Electricity is hard to store in large amounts, so production has to match use at
 
 **Reuma asks how close a small, free and open model can get to it, and when it does better or worse.** The name is Greek (ρεύμα) for "electric current".
 
-Live forecasts start with 1 January 2027. The first live score is due on 3 January 2027.
+Live forecasts start with 1 January 2027. That day is left out of the average scores, because the official forecast for it was saved too early. The first day that counts is 2 January, scored on 4 January 2027.
 
 ## Results so far
 
