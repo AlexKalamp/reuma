@@ -206,6 +206,24 @@ def test_snapshots_and_scoring(setup):
     assert summary["missed"] == ["2027-06-16", "2027-06-17"]
 
 
+@pytest.mark.parametrize(
+    ("job", "kind", "too_early", "ready"),
+    [
+        (jobs.snapshot, "official", "10:59", "11:00"),
+        (jobs.wind_solar, "wind_solar", "18:59", "19:00"),
+    ],
+)
+def test_official_forecasts_are_not_saved_before_they_are_due(setup, job, kind, too_early, ready):
+    """A run delayed past midnight must not save an early version of the next day's forecast."""
+    folders, sources = setup
+    for time in ("00:10", too_early):
+        with pytest.raises(jobs.NotReady):
+            job(folders, sources, lambda time=time: pd.Timestamp(f"2027-06-14 {time}", tz=ATHENS))
+    assert read_all(folders.public, kind) == {}
+    job(folders, sources, lambda: pd.Timestamp(f"2027-06-14 {ready}", tz=ATHENS))
+    assert list(read_all(folders.public, kind)) == [TARGET]
+
+
 def test_a_day_with_a_missing_actual_hour_is_not_scored(setup):
     folders, sources = setup
     jobs.forecast(folders, sources, lambda: MORNING)

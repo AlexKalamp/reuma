@@ -99,7 +99,7 @@ EU rules require the official load forecast no later than two hours before the d
 - **Demand inputs:** use only hours up to 06:00 Athens time on day D. Same-time-yesterday is therefore unavailable for most target hours. Use values from 48 hours and 7 days before, plus this morning's known hours.
 - **Weather inputs:** always use the ECMWF run started at 12:00 UTC on day D-1, live and in the backtest. It is public by that evening, and Open-Meteo's Single Runs API has it for every day from 14 March 2024. (Decided 2026-12-24; reasons in `docs/data-notes.md`.)
 - **Do not** backtest with observed weather or stitched "historical forecast" data: both contain information from after the deadline. The Previous Runs API's one-day offset also breaks the rule for later hours of the day, because it was issued 24 hours before each hour, not before our deadline.
-- **Official forecast snapshot:** save the version visible during the afternoon job, with its fetch time. The official forecast can be updated later, so backtests may contain a revised version. The report must state this limit.
+- **Official forecast snapshot:** save the version visible during the afternoon job, with its fetch time. Never save it before 11:00 Athens on the day before, or the wind and solar forecast before 19:00: a run delayed past midnight would otherwise save an early version. (Added 2026-12-31.) The official forecast can be updated later, so backtests may contain a revised version. The report must state this limit.
 
 An automated test must fail if any model input is timestamped after its permitted cutoff.
 

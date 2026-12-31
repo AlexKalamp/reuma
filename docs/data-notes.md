@@ -1,8 +1,8 @@
 # Data notes
 
-Answers to the **[verify]** items in [SPEC.md](../SPEC.md), with sources. Checked on 24 and 28 December 2026.
+Answers to the **[verify]** items in [SPEC.md](../SPEC.md), with sources. Checked on 24 to 31 December 2026.
 
-**Status:** done, except that the morning publication time needs several real mornings.
+**Status:** done.
 
 The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were confirmed from search extracts of the linked pages, not by opening them.
 
@@ -23,13 +23,15 @@ The ECMWF upgrade date, the May 2025 Crete date and the Labour Day decision were
 | Weather archive | 12 UTC runs complete from 14 March 2024; 18 UTC only from 6 August 2024 | Confirmed |
 | Time resolution | Demand and its forecast: hourly, then 15 minutes from 13 November 2025. Wind and solar: from 9 October 2025 | Confirmed |
 | Area covered, Crete | No large step. A shift of up to about 130 MW in 2025 is possible | Checked; not fully explained |
-| This morning's demand by 11:00 | One afternoon check: published within 36 minutes | Needs several mornings |
+| This morning's demand by 11:00 | Yes on three mornings, 29 to 31 December: demand to 06:00 was public by 08:00 | Confirmed; the job checks it daily |
+| Official forecasts before their deadline | Published early and then revised, so they are saved only after 11:00 and 19:00 | Confirmed |
 
 ## Market closing time and deadline
 
 - HEnEx Decision 101 (11 June 2024) puts the day-ahead closing time at 12:00 CET, 13:00 EET. [HEnEx timetable](https://www.enexgroup.gr/documents/20126/144557/20240611_Decision_10_TRS_ENG.pdf)
 - Regulation (EU) 543/2013, article 6(2)(b), requires the load forecast no later than two hours before that, and updates "when significant changes occur". So the deadline is 11:00 Athens. [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32013R0543)
-- Article 6(2)(a) requires actual load within one hour of each period. If Greece complies, demand up to 06:00 is public by about 07:00. On 28 December 2026 at 17:51, demand was public up to 17:15. Mornings are still to be checked with `scripts/check_morning_hours.py`.
+- Article 6(2)(a) requires actual load within one hour of each period. If Greece complies, demand up to 06:00 is public by about 07:00. On 28 December 2026 at 17:51, demand was public up to 17:15. On 29 and 30 December at 08:00, it was public up to 07:30 (`scripts/check_morning_hours.py`). On 31 December the 07:48 job had everything up to 06:00.
+- **Early versions of the official forecasts change.** A delayed run saved the load forecast for 1 January 2027 at 01:28 on 31 December. By 13:30 it had changed by up to 265 MW, and by 90 MW on average. The wind forecast saved at 01:29 had changed by up to 470 MW.
 - ENTSO-E's definitions set 18:00 Brussels (19:00 Athens) as the deadline for the wind and solar forecast, so the evening job must run after 19:00 Athens. [Detailed data descriptions](https://eepublicdownloads.entsoe.eu/clean-documents/mc-documents/transparency-platform/MOP/DetailedDescriptionDocument.pdf)
 
 ## Re-use terms

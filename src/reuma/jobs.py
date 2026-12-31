@@ -26,6 +26,9 @@ from reuma.training import build_rows
 VERSION = "v1"
 LIVE_START = date(2027, 1, 1)  # 2026 is the final test year and gets no live record
 FALLBACK_FROM = 9  # Athens hour; before this, a later run may still find this morning's demand
+# Athens hour from which each official forecast may be saved: the legal publication deadline.
+# Without this, a run delayed past midnight would save an early version, which is often revised.
+OFFICIAL_FROM = {"official": 11, "wind_solar": 19}
 SCORE_AFTER = 2  # days
 SEED_ERRORS = "band_errors_backtest.csv"
 BAND_DAYS, BAND_LOW, BAND_HIGH = 90, 0.1, 0.9
@@ -34,7 +37,7 @@ Clock = Callable[[], pd.Timestamp]
 
 
 class NotReady(RuntimeError):
-    """This morning's demand is not published yet; a later run should try again."""
+    """The data is not published or not final enough yet; a later run should try again."""
 
 
 class NotLiveYet(ValueError):
@@ -191,6 +194,8 @@ def _save_official(folders: Folders, clock: Clock, kind: str, fetch: Callable) -
     _check_live(folders, target)
     if records.path_for(folders.public, kind, target).exists():
         return f"{target}: {kind} already saved"
+    if clock().tz_convert(ATHENS).hour < OFFICIAL_FROM[kind]:
+        raise NotReady(f"{target}: {kind} is saved from {OFFICIAL_FROM[kind]}:00 Athens")
     table = fetch(target).reindex(day_hours(target))
     if table.isna().any(axis=None):
         raise InputGap(f"{target}: the {kind} forecast is incomplete")
